@@ -297,7 +297,7 @@ export function Certificates() {
         className="pointer-events-none absolute left-1/2 top-1/2 -z-0 h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(233,196,70,0.10),rgba(14,124,134,0.06),transparent_70%)] blur-3xl"
       />
       <div className="container relative z-10">
-        <SectionHeading title="Sertifikat & SK" />
+        <SectionHeading title="Dokumen Pencapaian" />
 
         {/* tab pill — mirrors Projects / Certificates / Awards */}
         <div className="mt-10 flex justify-center">

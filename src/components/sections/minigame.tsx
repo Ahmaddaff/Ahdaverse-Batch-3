@@ -950,7 +950,7 @@ export function Minigame() {
         {gameCompleted ? (
           <div className="flex h-[380px] flex-col items-center justify-center gap-4 rounded-2xl border border-arcade-line bg-arcade-bg shadow-[0_0_60px_rgba(26, 27, 25,0.20)] sm:h-[460px]">
             <p className="font-display text-2xl font-extrabold text-[#0E7C86] sm:text-3xl">
-              Sertifikat &amp; SK sudah terbuka
+              Dokumen Pencapaian sudah terbuka
             </p>
             <button
               onClick={startReplay}
@@ -979,7 +979,7 @@ export function Minigame() {
                 AHDAVERSE <span className="text-[#0E7C86]">RUNNER</span>
               </p>
               <p className="max-w-sm text-sm text-[#5F625C]">
-                Lompat hindari bug dan kumpulkan chip sampai garis finish untuk membuka halaman Sertifikat &amp; SK. Cuma beberapa detik.
+                Lompat hindari bug dan kumpulkan chip sampai garis finish untuk membuka halaman Dokumen Pencapaian. Cuma beberapa detik.
               </p>
               <button
                 type="button"
@@ -999,7 +999,7 @@ export function Minigame() {
                 }}
                 className="text-xs font-medium text-[#0E7C86] underline-offset-4 transition hover:underline"
               >
-                Atau lewati game, lihat Sertifikat &amp; SK langsung →
+                Atau lewati game, lihat Dokumen Pencapaian langsung →
               </button>
               <p className="mt-2 font-mono text-[11px] text-[#7A7C74]">
                 SPACE / ↑ / TAP = lompat
@@ -1017,7 +1017,7 @@ export function Minigame() {
                 SKOR {g.current.score} · TERBAIK {best}
               </p>
               <p className="font-mono text-[11px] text-[#5F625C]">
-                Selesaikan lari untuk membuka Sertifikat &amp; SK
+                Selesaikan lari untuk membuka Dokumen Pencapaian
               </p>
               <button
                 onClick={resetGame}
@@ -1029,7 +1029,7 @@ export function Minigame() {
                 onClick={skipToCertificates}
                 className="text-xs font-medium text-[#0E7C86] underline-offset-4 transition hover:underline"
               >
-                Lewati, lihat Sertifikat &amp; SK langsung →
+                Lewati, lihat Dokumen Pencapaian langsung →
               </button>
             </div>
           )}
@@ -1043,7 +1043,7 @@ export function Minigame() {
                 SKOR {g.current.score} · TERBAIK {best}
               </p>
               <p className="rounded-full border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-4 py-1.5 font-mono text-[11px] text-[#0E7C86]">
-                ✓ Halaman Sertifikat &amp; SK sudah terbuka
+                ✓ Halaman Dokumen Pencapaian sudah terbuka
               </p>
               <button
                 onClick={goCertificates}

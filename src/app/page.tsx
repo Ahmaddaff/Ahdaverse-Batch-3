@@ -37,10 +37,8 @@ export default function Home() {
             {/* big AHDAVERSE wordmark transition into the work half */}
             <PageTurn id="page-turn" heightClass="h-[280vh]" />
             <Projects />
-            {/* play to open the Certificates & SK page */}
+            {/* play to open the Certificates & SK page — straight into it, no wordmark */}
             <Minigame />
-            {/* second wordmark transition into the final stretch */}
-            <PageTurn id="page-turn-2" heightClass="h-[200vh]" />
             <GatedCertificates />
             <Contact />
             <Footer />

@@ -66,7 +66,7 @@ export const navLinks = [
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
   { label: "Play", href: "#minigame" },
-  { label: "Sertifikat & SK", href: "#certificates" },
+  { label: "Dokumen Pencapaian", href: "#certificates" },
   { label: "Contact", href: "#contact" },
 ];
 

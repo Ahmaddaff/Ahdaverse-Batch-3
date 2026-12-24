@@ -42,3 +42,4 @@ vercel-install.log
 deploy.log
 server.err
 server.log
+.next-verify
