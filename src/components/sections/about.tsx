@@ -10,10 +10,9 @@ import {
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { Counter } from "@/components/effects/counter";
 import { ScopePortrait } from "@/components/effects/scope-portrait";
 import { SectionHeading } from "@/components/section-heading";
-import { education, languages, profile, stats } from "@/data/site-data";
+import { education, languages, profile } from "@/data/site-data";
 
 const focusAreas = [
   "Web Development",
@@ -48,8 +47,8 @@ export function About() {
           >
             <ScopePortrait
               alt={`${profile.name} portrait`}
-              realSrc="/images/profile-real-v7.png"
-              aiSrc="/images/profile-ai-v7.png"
+              realSrc="/images/profile-real-v8.png"
+              aiSrc="/images/profile-ai-v8.png"
             />
 
             <Card className="flex flex-1 flex-col border-arcade-line bg-arcade-card">
@@ -94,22 +93,6 @@ export function About() {
               <p className="mt-2 text-justify text-sm italic leading-relaxed text-[#4E514B]">
                 {profile.motivation}
               </p>
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-arcade-line bg-arcade-card p-4 text-center transition hover:border-cyan-400/40 hover:shadow-[0_0_24px_rgba(14, 124, 134,0.12)]"
-                >
-                  <p className="font-display text-3xl font-bold text-gradient text-glow">
-                    <Counter to={stat.value} suffix={stat.suffix} />
-                  </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase leading-snug tracking-wider text-[#5F625C]">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
             </div>
 
             {/* focus areas — pinned to the bottom so it lines up with the left card */}

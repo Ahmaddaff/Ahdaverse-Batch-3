@@ -134,9 +134,9 @@ export function XpProvider({ children }: { children: React.ReactNode }) {
         detail: levelTitle(info.level),
         tone: "level",
       });
-      sfx.play("levelup");
+      // level-up sound removed so browsing/scrolling stays silent
     }
-  }, [info.level, pushToast, sfx]);
+  }, [info.level, pushToast]);
 
   /* ------------------------------------------------- section exploration --- */
   React.useEffect(() => {

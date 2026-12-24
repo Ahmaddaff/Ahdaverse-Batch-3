@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
-import { Briefcase, Check } from "lucide-react";
+import Image from "next/image";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { Check } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -20,6 +21,9 @@ export function Experience() {
     damping: 28,
     mass: 0.4,
   });
+  // spaceship rides the leading tip of the timeline beam, identical to the minigame
+  const shipTop = useTransform(scaleY, (v) => `${v * 100}%`);
+  const shipRotate = useTransform(scaleY, (v) => `${-12 + v * 12}deg`);
 
   return (
     <motion.section
@@ -40,8 +44,21 @@ export function Experience() {
           <div className="absolute bottom-2 left-[15px] top-2 w-[2px] bg-arcade-line" />
           <motion.div
             style={{ scaleY }}
-            className="absolute bottom-2 left-[15px] top-2 w-[2px] origin-top bg-gradient-to-b from-cyan-400 via-arcade-magenta to-violet-500 shadow-[0_0_14px_rgba(14, 124, 134,0.65)]"
+            className="absolute bottom-2 left-[15px] top-2 w-[2px] origin-top bg-gradient-to-b from-[#0E7C86] via-[#0E7C86] to-[#E9C446] shadow-[0_0_14px_rgba(14, 124, 134,0.65)]"
           />
+          {/* identical spaceship from the minigame riding the beam tip */}
+          <motion.div
+            style={{ top: shipTop, rotate: shipRotate }}
+            className="pointer-events-none absolute left-[15px] z-20 -translate-x-1/2 -translate-y-1/2"
+          >
+            <Image
+              src="/images/spaceship.svg"
+              alt=""
+              width={34}
+              height={34}
+              className="h-[34px] w-[34px] drop-shadow-[0_0_10px_rgba(14,124,134,0.75)]"
+            />
+          </motion.div>
 
           <div className="space-y-10">
             {experiences.map((exp, index) => (
@@ -53,10 +70,10 @@ export function Experience() {
                 transition={{ duration: 0.5, delay: index * 0.05 }}
                 className="relative pl-14"
               >
-                {/* timeline dot */}
-                <span className="absolute left-0 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-cyan-400/40 bg-arcade-bg shadow-[0_0_18px_rgba(14, 124, 134,0.45)]">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-cyan-400/25" />
-                  <Briefcase className="relative h-3.5 w-3.5 text-cyan-600" />
+                {/* timeline node */}
+                <span className="absolute left-0 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#0E7C86]/40 bg-arcade-bg shadow-[0_0_18px_rgba(14, 124, 134,0.45)]">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#0E7C86]/25" />
+                  <span className="relative h-2 w-2 rounded-full bg-[#0E7C86]" />
                 </span>
 
                 <Card className="p-5 transition-all duration-300 sm:p-6">

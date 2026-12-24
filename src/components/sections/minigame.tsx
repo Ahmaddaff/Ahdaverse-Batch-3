@@ -17,14 +17,8 @@ import { useUnlock } from "@/components/providers/unlock-provider";
 
 type Phase = "ready" | "playing" | "over" | "win";
 
-const ZONES = [
-  { name: "JALAN", len: 1000 },
-  { name: "SERTIFIKAT", len: 1000 },
-  { name: "SURAT KEPUTUSAN", len: 1000 },
-];
-const TOTAL_LEN = ZONES.reduce((s, z) => s + z.len, 0);
+const TOTAL_LEN = 3000; // single universe run, no zones
 const GROUND_H = 64;
-const BEST_KEY = "ahdaverse-runner-best";
 const START_LIVES = 3;
 const MAX_LIVES = 3; // lives cap at 3; hearts only appear after a hit
 
@@ -63,9 +57,9 @@ export function Minigame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const spriteRef = useRef<HTMLImageElement | null>(null);
+  const shipRef = useRef<HTMLImageElement | null>(null);
   const phaseRef = useRef<Phase>("ready");
   const [phase, setPhase] = useState<Phase>("ready");
-  const [best, setBest] = useState(0);
   const [replay, setReplay] = useState(false);
   const { unlocked, unlock } = useUnlock();
 
@@ -83,8 +77,6 @@ export function Minigame() {
     shake: 0,
     score: 0,
     lives: START_LIVES,
-    zone: 0,
-    bannerT: 0,
     nextBug: 600,
     nextChip: 320,
     nextHeart: Infinity,
@@ -107,22 +99,18 @@ export function Minigame() {
     errored: boolean;
   }>({ start: () => {}, stop: () => {}, errored: false });
 
-  /* ---------- load best score ---------- */
-  useEffect(() => {
-    try {
-      const v = Number(localStorage.getItem(BEST_KEY) || "0");
-      if (v > 0) setBest(v);
-    } catch {
-      /* private mode */
-    }
-  }, []);
-
   /* ---------- load character sprite sheet (8 frames, transparent bg) ---------- */
   useEffect(() => {
     const img = new Image();
     img.src = "/images/runner-spritesheet.png";
     img.onload = () => {
       spriteRef.current = img;
+    };
+    // same spaceship SVG used by the Experience timeline bar
+    const ship = new Image();
+    ship.src = "/images/spaceship.svg";
+    ship.onload = () => {
+      shipRef.current = ship;
     };
   }, []);
 
@@ -202,8 +190,6 @@ export function Minigame() {
     s.shake = 0;
     s.score = 0;
     s.lives = START_LIVES;
-    s.zone = 0;
-    s.bannerT = 90;
     s.nextBug = 700;
     s.nextChip = 380;
     s.nextHeart = Infinity;
@@ -242,18 +228,6 @@ export function Minigame() {
           );
         }
       }
-      const finalScore = s.score;
-      setBest((b) => {
-        if (finalScore > b) {
-          try {
-            localStorage.setItem(BEST_KEY, String(finalScore));
-          } catch {
-            /* ignore */
-          }
-          return finalScore;
-        }
-        return b;
-      });
     },
     [spawnBurst, unlock]
   );
@@ -263,8 +237,8 @@ export function Minigame() {
     const s = g.current;
     const f = dt / 16.667; // frame-normalized factor
 
-    // difficulty ramps each zone (zone 0..2)
-    s.speed = 3.4 + s.zone * 0.75;
+    // steady universe cruise
+    s.speed = 4.0;
     s.camX += s.speed * f;
     s.runT += dt;
 
@@ -298,23 +272,7 @@ export function Minigame() {
     }
     if (s.invincible > 0) s.invincible -= dt;
     if (s.shake > 0) s.shake -= dt;
-    if (s.bannerT > 0) s.bannerT -= dt;
 
-    // zone progression
-    let acc = 0;
-    let zi = 0;
-    for (let i = 0; i < ZONES.length; i++) {
-      acc += ZONES[i].len;
-      if (s.camX < acc) {
-        zi = i;
-        break;
-      }
-      zi = i;
-    }
-    if (zi !== s.zone) {
-      s.zone = zi;
-      s.bannerT = 110;
-    }
     if (s.camX >= TOTAL_LEN) {
       endGame(true);
       return;
@@ -323,12 +281,11 @@ export function Minigame() {
     // spawn obstacles & chips ahead of camera
     const ahead = s.camX + s.w + 60;
     while (s.nextBug < ahead) {
-      // level 1..4: more air bugs, tighter gaps, slightly bigger obstacles
-      const air = Math.random() < 0.18 + s.zone * 0.12;
-      const w = 24 + Math.random() * 18 + s.zone * 4;
+      const air = Math.random() < 0.26;
+      const w = 26 + Math.random() * 20;
       const h = air
-        ? 24 + Math.random() * 12 + s.zone * 3
-        : 28 + Math.random() * 22 + s.zone * 4;
+        ? 26 + Math.random() * 14
+        : 30 + Math.random() * 24;
       s.bugs.push({
         x: s.nextBug,
         y: air ? GROUND_H + 100 + Math.random() * 30 : GROUND_H,
@@ -337,8 +294,8 @@ export function Minigame() {
         kind: air ? "air" : "ground",
         bob: Math.random() * Math.PI * 2,
       });
-      const gap = 540 + Math.random() * 260 - s.zone * 65;
-      s.nextBug += Math.max(260, gap) + w;
+      const gap = 500 + Math.random() * 240;
+      s.nextBug += Math.max(280, gap) + w;
     }
     while (s.nextChip < ahead) {
       const high = Math.random() < 0.55;
@@ -488,18 +445,68 @@ export function Minigame() {
     }
     ctx.globalAlpha = 1;
 
-    // ghost zone word (mid parallax) — robby-style terrain typography
-    let acc = 0;
-    for (let i = 0; i < ZONES.length; i++) {
-      const zx = acc + ZONES[i].len / 2 - s.camX * 0.55;
-      acc += ZONES[i].len;
-      if (zx > -500 && zx < w + 500) {
-        ctx.font = "900 110px 'Arial Black', sans-serif";
+    // backdrop: big AHDAVERSE wordmark drifting in parallax (universe theme)
+    const wordStep = 900;
+    for (let i = 0; i < 6; i++) {
+      const wx = i * wordStep + 380 - s.camX * 0.35;
+      if (wx > -520 && wx < w + 520) {
+        ctx.font = "900 104px 'Arial Black', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = i === s.zone ? "rgba(26, 27, 25,0.10)" : "rgba(26, 27, 25,0.035)";
-        ctx.fillText(ZONES[i].name, zx, h * 0.42);
+        ctx.fillStyle = "rgba(26, 27, 25,0.075)";
+        ctx.fillText("AHDAVERSE", wx, h * 0.42);
       }
+    }
+
+    // UFOs drifting across the sky
+    const ufos = [
+      { bx: 0.22, by: 0.20, s: 1.0, sp: 0.55, ph: 0 },
+      { bx: 0.68, by: 0.14, s: 0.72, sp: 0.35, ph: 2.1 },
+      { bx: 0.44, by: 0.30, s: 0.55, sp: 0.75, ph: 4.3 },
+    ];
+    for (const u of ufos) {
+      const ux = ((u.bx * w - s.camX * u.sp * 0.12 + t * 26 * u.sp) % (w + 140) + (w + 140)) % (w + 140) - 70;
+      const uy = u.by * h + Math.sin(t * 1.3 + u.ph) * 10;
+      const us = u.s;
+      ctx.save();
+      ctx.translate(ux, uy);
+      ctx.scale(us, us);
+      // beam
+      const beam = ctx.createLinearGradient(0, 6, 0, 46);
+      beam.addColorStop(0, "rgba(14,124,134,0.20)");
+      beam.addColorStop(1, "rgba(14,124,134,0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(-7, 6);
+      ctx.lineTo(7, 6);
+      ctx.lineTo(22, 46);
+      ctx.lineTo(-22, 46);
+      ctx.closePath();
+      ctx.fill();
+      // dome
+      ctx.fillStyle = "rgba(14,124,134,0.55)";
+      ctx.beginPath();
+      ctx.ellipse(0, -3, 11, 8, 0, Math.PI, 0);
+      ctx.fill();
+      // saucer body
+      ctx.fillStyle = "#1A1B19";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(233,196,70,0.85)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // blinking lights
+      for (let k = -1; k <= 1; k++) {
+        const lit = 0.35 + 0.65 * Math.abs(Math.sin(t * 4 + u.ph + k));
+        ctx.fillStyle = `rgba(233,196,70,${lit})`;
+        ctx.beginPath();
+        ctx.arc(k * 10, 3, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // ground
@@ -580,9 +587,8 @@ export function Minigame() {
       const by = h - b.y - b.h + (b.kind === "air" ? Math.sin(t * 4 + b.bob) * 6 : 0);
       const cx2 = bx + b.w / 2;
       const cy2 = by + b.h / 2;
-      // zone-based color (each zone gets a different hue)
-      const zoneColors = ["#E9C446", "#1A1B19", "#0E7C86", "#E9C446"];
-      const baseColor = zoneColors[s.zone % zoneColors.length];
+      // universe palette: alternate teal and gold for a lively cosmic feel
+      const baseColor = b.kind === "air" ? "#0E7C86" : "#E9C446";
       ctx.save();
       ctx.translate(cx2, cy2);
       // outer glow
@@ -741,26 +747,23 @@ export function Minigame() {
     ctx.textAlign = "right";
     ctx.fillStyle = "#E9C446";
     ctx.fillText("♥".repeat(Math.max(0, s.lives)) + "♡".repeat(Math.max(0, MAX_LIVES - s.lives)), w - 16, 14);
-    // zone
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#1A1B19";
-    ctx.fillText(`ZONE ${s.zone + 1}/${ZONES.length} · ${ZONES[s.zone].name}`, w / 2, 14);
-    // progress bar
+    // progress bar (a small spaceship rides along it, matching the timeline)
     const prog = Math.min(1, s.camX / TOTAL_LEN);
+    const barX = 16;
+    const barW = w - 32;
+    const barY = 36;
     ctx.fillStyle = "rgba(26, 27, 25,0.10)";
-    ctx.fillRect(16, 36, w - 32, 4);
+    ctx.fillRect(barX, barY, barW, 4);
     ctx.fillStyle = "#0E7C86";
-    ctx.fillRect(16, 36, (w - 32) * prog, 4);
-
-    // zone banner
-    if (s.bannerT > 0 && phaseRef.current === "playing") {
-      const a = Math.min(1, s.bannerT / 40);
-      ctx.globalAlpha = a;
-      ctx.textAlign = "center";
-      ctx.font = "900 30px 'Arial Black', sans-serif";
-      ctx.fillStyle = "#1A1B19";
-      ctx.fillText(`ZONE ${s.zone + 1} · ${ZONES[s.zone].name}`, w / 2, h * 0.24);
-      ctx.globalAlpha = 1;
+    ctx.fillRect(barX, barY, barW * prog, 4);
+    // identical spaceship marker riding the progress head
+    const shipX = barX + barW * prog;
+    if (shipRef.current) {
+      ctx.save();
+      ctx.translate(shipX, barY + 2);
+      ctx.rotate(Math.PI / 2); // point forward along the run
+      ctx.drawImage(shipRef.current, -12, -12, 24, 24);
+      ctx.restore();
     }
 
     ctx.restore();
@@ -900,14 +903,6 @@ export function Minigame() {
     document.getElementById("certificates")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  /* Visitors who just want to browse can open the Certificates & SK page in one tap. */
-  const skipToCertificates = () => {
-    unlock(1);
-    requestAnimationFrame(() => {
-      document.getElementById("certificates")?.scrollIntoView({ behavior: "smooth" });
-    });
-  };
-
   const startReplay = () => {
     setReplay(true);
     resetGame();
@@ -991,19 +986,8 @@ export function Minigame() {
               >
                 MAIN SEKARANG
               </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  skipToCertificates();
-                }}
-                className="text-xs font-medium text-[#0E7C86] underline-offset-4 transition hover:underline"
-              >
-                Atau lewati game, lihat Dokumen Pencapaian langsung →
-              </button>
               <p className="mt-2 font-mono text-[11px] text-[#7A7C74]">
                 SPACE / ↑ / TAP = lompat
-                {best > 0 ? ` · terbaik: ${best}` : ""}
               </p>
             </div>
           )}
@@ -1014,7 +998,7 @@ export function Minigame() {
                 PERMAINAN SELESAI
               </p>
               <p className="font-mono text-sm text-[#4E514B]">
-                SKOR {g.current.score} · TERBAIK {best}
+                SKOR {g.current.score}
               </p>
               <p className="font-mono text-[11px] text-[#5F625C]">
                 Selesaikan lari untuk membuka Dokumen Pencapaian
@@ -1025,22 +1009,16 @@ export function Minigame() {
               >
                 COBA LAGI
               </button>
-              <button
-                onClick={skipToCertificates}
-                className="text-xs font-medium text-[#0E7C86] underline-offset-4 transition hover:underline"
-              >
-                Lewati, lihat Dokumen Pencapaian langsung →
-              </button>
             </div>
           )}
 
           {phase === "win" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-arcade-bg/95">
               <p className="font-condensed text-4xl uppercase tracking-wide text-[#0E7C86] sm:text-5xl">
-                SERTIFIKAT &amp; SK TERBUKA!
+                DOKUMEN PENCAPAIAN TERBUKA!
               </p>
               <p className="font-mono text-sm text-[#4E514B]">
-                SKOR {g.current.score} · TERBAIK {best}
+                SKOR {g.current.score}
               </p>
               <p className="rounded-full border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-4 py-1.5 font-mono text-[11px] text-[#0E7C86]">
                 ✓ Halaman Dokumen Pencapaian sudah terbuka
@@ -1049,14 +1027,10 @@ export function Minigame() {
                 onClick={goCertificates}
                 className="mt-2 rounded-full bg-[#1A1B19] px-6 py-2 font-mono text-xs font-bold tracking-[0.25em] text-[#FAFAF8] transition hover:bg-[#333632]"
               >
-                LIHAT SERTIFIKAT &amp; SK →
+                LIHAT DOKUMEN PENCAPAIAN →
               </button>
             </div>
           )}
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] tracking-[0.2em] text-[#5F625C]">
-          <span>{best > 0 ? `TERBAIK ${best}` : "BELUM ADA REKOR"}</span>
         </div>
       </div>
     </motion.section>

@@ -111,7 +111,7 @@ export const experiences: ExperienceItem[] = [
   {
     org: "Senat Mahasiswa Universitas Amikom Purwokerto",
     role: "Ketua Umum",
-    period: "2026 - sekarang",
+    period: "2026",
     bullets: [
       "Memimpin keseluruhan kegiatan legislatif dan penyaluran aspirasi mahasiswa FIK.",
       "Mengoordinasikan komisi serta badan legislatif mahasiswa.",

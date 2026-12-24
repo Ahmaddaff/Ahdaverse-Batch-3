@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Minimize2, Terminal } from "lucide-react";
 
+import { TypingText } from "@/components/effects/typing-text";
 import { useXp } from "@/components/providers/xp-provider";
 import { useSfx } from "@/components/providers/sfx-provider";
 import { profile, skillCategories, socials } from "@/data/site-data";
@@ -144,8 +145,9 @@ export function MiniTerminal() {
             className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full border border-arcade-cyan/40 bg-arcade-card/90 px-4 py-2.5 font-mono text-xs text-arcade-cyan shadow-[0_0_22px_-8px_rgba(14, 124, 134,0.95)] backdrop-blur-md transition hover:border-arcade-cyan hover:shadow-neon-cyan sm:right-6"
           >
             <Terminal className="h-4 w-4" />
-            <span className="hidden sm:inline">~/ahdaverse</span>
-            <span className="inline-block h-3.5 w-[2px] animate-blink bg-arcade-cyan align-middle" />
+            <span className="hidden min-w-[70px] sm:inline">
+              <TypingText text="~/ahdaverse" />
+            </span>
           </motion.button>
         ) : null}
       </AnimatePresence>

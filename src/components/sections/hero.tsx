@@ -65,6 +65,30 @@ export function Hero() {
       id="home"
       className="relative flex items-center overflow-hidden bg-background pb-2 pt-28"
     >
+      {/* daytime moon in the bright sky — soft, editorial, with a slow float */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, -10, 0], opacity: [0.75, 0.95, 0.75] }}
+        transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
+        className="pointer-events-none absolute right-[6%] top-16 z-0 hidden h-20 w-20 sm:block lg:right-[9%] lg:top-20 lg:h-24 lg:w-24"
+      >
+        <div className="relative h-full w-full rounded-full bg-[radial-gradient(circle_at_35%_30%,#FFFFFF,#EDEBE3_62%,#DDDAD0_100%)] shadow-[0_0_48px_rgba(233,196,70,0.28),inset_-6px_-6px_14px_rgba(26,27,25,0.06)] ring-1 ring-[#0E7C86]/10">
+          <span className="absolute left-[24%] top-[30%] h-2.5 w-2.5 rounded-full bg-[#D8D5CB]/70" />
+          <span className="absolute right-[22%] top-[52%] h-3.5 w-3.5 rounded-full bg-[#D8D5CB]/55" />
+          <span className="absolute left-[42%] bottom-[20%] h-2 w-2 rounded-full bg-[#D8D5CB]/60" />
+        </div>
+      </motion.div>
+      {/* faint orbital arc around the daytime moon */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 60, ease: "linear", repeat: Infinity }}
+        className="pointer-events-none absolute right-[5.2%] top-[14.5%] z-0 hidden h-28 w-28 sm:block lg:right-[8.2%] lg:top-[18.5%] lg:h-32 lg:w-32"
+      >
+        <span className="absolute inset-0 rounded-full border border-dashed border-[#0E7C86]/20" />
+        <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#0E7C86]/50" />
+      </motion.div>
+
       <div className="container relative z-10 grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:items-stretch lg:gap-6">
         {/* Left: condensed uppercase name + compact info + CTA */}
         <div className="relative z-10">
@@ -105,31 +129,31 @@ export function Hero() {
             {profile.tagline}
           </motion.p>
 
-          {/* CTA cluster: ink pill + teal pill + outline */}
+          {/* CTA cluster: compact pills aligned with the impact strip below */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="mt-7 flex flex-wrap items-center gap-2.5"
+            className="mt-7 flex flex-wrap items-center gap-2"
           >
-            <Button asChild size="lg" className="rounded-full px-6">
+            <Button asChild size="sm" className="h-9 rounded-full px-4 text-xs">
               <a href="#contact" data-cursor="TALK">
                 Hubungi Saya
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </Button>
-            <Button asChild size="lg" className="rounded-full bg-[#0E7C86] px-6 text-[#FAFAF8] hover:bg-[#0B646D]">
+            <Button asChild size="sm" className="h-9 rounded-full bg-[#0E7C86] px-4 text-xs text-[#FAFAF8] hover:bg-[#0B646D]">
               <a
                 href={unlocked ? "#certificates" : "#minigame"}
                 data-cursor={unlocked ? "WORK" : "PLAY"}
               >
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle className="h-3.5 w-3.5" />
                 {unlocked ? "Lihat Sertifikat" : "Main Game"}
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full px-5">
+            <Button asChild size="sm" variant="outline" className="h-9 rounded-full px-4 text-xs">
               <a href={profile.resumeUrl} download data-cursor="GET">
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 Unduh CV
               </a>
             </Button>
@@ -186,6 +210,43 @@ export function Hero() {
           style={{ x: photoX, y: portraitY, perspective: 1000 }}
           className="relative mx-auto flex w-full max-w-[340px] items-stretch sm:max-w-[390px] lg:mx-0 lg:max-w-none"
         >
+          {/* animated universe HUD around the portrait */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 44, ease: "linear", repeat: Infinity }}
+            className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[86%] w-[86%] -translate-x-1/2 -translate-y-1/2"
+          >
+            <span className="absolute inset-0 rounded-full border border-dashed border-[#0E7C86]/20" />
+            <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#0E7C86]/60 shadow-[0_0_12px_rgba(14,124,134,0.6)]" />
+            <span className="absolute bottom-[14%] -left-1 h-2.5 w-2.5 rounded-full bg-[#E9C446]/80 shadow-[0_0_12px_rgba(233,196,70,0.7)]" />
+          </motion.div>
+          {/* twinkling starfield dots around the portrait */}
+          {[
+            { left: "6%", top: "18%", delay: 0 },
+            { left: "92%", top: "30%", delay: 0.8 },
+            { left: "12%", top: "72%", delay: 1.5 },
+            { left: "88%", top: "76%", delay: 2.2 },
+            { left: "50%", top: "4%", delay: 1.1 },
+          ].map((star, i) => (
+            <motion.span
+              key={i}
+              aria-hidden="true"
+              animate={{ opacity: [0.15, 0.8, 0.15], scale: [0.8, 1.25, 0.8] }}
+              transition={{ duration: 3.2, delay: star.delay, ease: "easeInOut", repeat: Infinity }}
+              style={{ left: star.left, top: star.top }}
+              className="pointer-events-none absolute z-0 h-1.5 w-1.5 rounded-full bg-[#0E7C86]"
+            />
+          ))}
+          <motion.div
+            aria-hidden="true"
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
+            className="pointer-events-none absolute right-2 top-[22%] z-20 hidden h-9 w-9 items-center justify-center rounded-full border border-[#0E7C86]/30 bg-[#FAFAF8]/80 backdrop-blur-sm sm:flex"
+          >
+            <Image src="/images/spaceship.svg" alt="" width={22} height={22} className="h-[22px] w-[22px]" />
+          </motion.div>
+
           {/* soft yellow editorial accent + cursor-following spotlight */}
           <div
             aria-hidden="true"

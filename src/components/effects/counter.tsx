@@ -11,14 +11,16 @@ export function Counter({
   to,
   suffix = "",
   duration = 1600,
+  from = 0,
 }: {
   to: number;
   suffix?: string;
   duration?: number;
+  from?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(from);
 
   useEffect(() => {
     if (!inView) return;
@@ -29,13 +31,13 @@ export function Counter({
     const tick = (now: number) => {
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(to * eased));
+      setValue(Math.round(from + (to - from) * eased));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [inView, to, duration]);
+  }, [inView, to, from, duration]);
 
   return (
     <span ref={ref}>

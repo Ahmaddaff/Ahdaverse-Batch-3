@@ -9,6 +9,7 @@ import { Projects } from "@/components/sections/projects";
 import { GatedCertificates } from "@/components/sections/gated-sections";
 import { PageTurn } from "@/components/sections/page-turn";
 import { Preloader } from "@/components/effects/preloader";
+import { UniverseBackdrop } from "@/components/effects/universe-backdrop";
 import { BackToTop } from "@/components/effects/back-to-top";
 import { RouteTransition } from "@/components/effects/route-transition";
 import { UnlockProvider } from "@/components/providers/unlock-provider";
@@ -26,6 +27,7 @@ export default function Home() {
           {/* the page shell owns the base colour so no section can ever expose the
               browser's white canvas through a gap, a repaint or a scroll jump */}
           <main className="relative min-h-screen overflow-x-hidden bg-arcade-bg">
+            <UniverseBackdrop />
             <Preloader />
             <Navbar />
             <Hero />
