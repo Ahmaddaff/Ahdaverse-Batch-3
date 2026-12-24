@@ -1,0 +1,24 @@
+{
+  "totalWidth": 1862,
+  "totalHeight": 480,
+  "frameWidth": 266,
+  "frameHeight": 480,
+  "numFrames": 7,
+  "anchor": {
+    "headX": 162,
+    "feetY": 470,
+    "note": "Every cell shares this anchor: the head centre sits at x=162 and the feet rest on the baseline y=470, so frames never shift while cycling."
+  },
+  "runFrames": [0, 1, 2, 4, 5, 6],
+  "jumpFrame": 3,
+  "note": "The source sheet contains exactly 7 figures, not 8. They were cut out with alpha connected-component labelling, so a cell can only contain its own character — the old 198px grid sliced through the artwork and pulled slices of neighbouring poses into every frame.",
+  "frames": [
+    { "index": 0, "x": 103, "y": 10, "w": 130, "h": 460, "pose": "run" },
+    { "index": 1, "x": 14, "y": 25, "w": 224, "h": 445, "pose": "run" },
+    { "index": 2, "x": 10, "y": 30, "w": 230, "h": 440, "pose": "run" },
+    { "index": 3, "x": 12, "y": 48, "w": 244, "h": 422, "pose": "jump" },
+    { "index": 4, "x": 52, "y": 41, "w": 192, "h": 429, "pose": "run" },
+    { "index": 5, "x": 36, "y": 65, "w": 214, "h": 405, "pose": "run" },
+    { "index": 6, "x": 45, "y": 25, "w": 204, "h": 445, "pose": "run" }
+  ]
+}
