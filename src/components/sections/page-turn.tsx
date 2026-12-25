@@ -121,9 +121,9 @@ export function PageTurn({
   const raw = useTransform(scrollY, (y) =>
     start === null ? 0 : Math.min(1, Math.max(0, (y - start) / range))
   );
-  // tightly follows scroll so motion speed matches how slowly you scroll,
-  // with a light smoothing that never "rushes" to catch up on its own
-  const p = useSpring(raw, { stiffness: 90, damping: 30, mass: 0.9 });
+  // duration-based, bounce-free spring: progress glides smoothly behind the
+  // scroll and settles slowly after you stop, so both directions feel long & silky
+  const p = useSpring(raw, { duration: 1.4, bounce: 0 });
 
   useEffect(() => {
     const update = () => {
