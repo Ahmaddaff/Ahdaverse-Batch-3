@@ -7,17 +7,17 @@ const WORD = "AHDAVERSE".split("");
 
 /*
  * Timeline (fraction of total PageTurn scroll):
- *   0.00 - 0.08 : the wordmark settles in together, gently
- *   0.08 - 0.32 : LONG HOLD — you scroll and scroll, nothing moves yet
- *   0.32 - 0.90 : UFO abducts one letter per generous scroll slot, slowly
- *   0.90 - 1.00 : the dark curtain softly dissolves into the second page
+ *   0.00 - 0.07 : the wordmark settles in together, gently
+ *   0.07 - 0.24 : LONG HOLD — you scroll and scroll, nothing moves yet
+ *   0.24 - 0.96 : UFO abducts one letter per very generous scroll slot, slowly
+ *   0.96 - 1.00 : the dark curtain softly dissolves into the second page
  */
-const APPEAR_START = 0.005;
-const APPEAR_STEP = 0.006;
-const APPEAR_DUR = 0.055;
-const ABDUCT_START = 0.32;
-const ABDUCT_STEP = 0.062;
-const ABDUCT_DUR = 0.095;
+const APPEAR_START = 0.004;
+const APPEAR_STEP = 0.005;
+const APPEAR_DUR = 0.05;
+const ABDUCT_START = 0.24;
+const ABDUCT_STEP = 0.075;
+const ABDUCT_DUR = 0.12;
 
 /** One letter of the wordmark: rises into place, then gets beamed up smoothly. */
 function WordLetter({
@@ -91,7 +91,7 @@ function WordLetter({
  */
 export function PageTurn({
   id = "page-turn",
-  heightClass = "h-[820vh]",
+  heightClass = "h-[1100vh]",
 }: {
   id?: string;
   heightClass?: string;
@@ -135,30 +135,30 @@ export function PageTurn({
   }, [scrollY, start, range]);
 
   // wordmark opacity for the surrounding ornaments
-  const wordOpacity = useTransform(p, [0, 0.07, 0.88, 0.94], [0, 1, 1, 0]);
+  const wordOpacity = useTransform(p, [0, 0.06, 0.94, 0.98], [0, 1, 1, 0]);
 
   const glowX = useTransform(p, [0, 1], ["18%", "72%"]);
   const glowY = useTransform(p, [0, 1], ["28%", "68%"]);
-  const glowOpacity = useTransform(p, [0, 0.08, 0.88, 0.96], [0, 0.9, 0.9, 0]);
+  const glowOpacity = useTransform(p, [0, 0.07, 0.94, 0.99], [0, 0.9, 0.9, 0]);
 
-  // UFO only enters once the long hold ends, then tracks letters one by one
+  // UFO only enters once the long hold ends, then slowly tracks letters one by one
   const ufoX = useTransform(
     p,
-    [0.30, 0.32, 0.88, 0.92],
+    [0.22, 0.24, 0.94, 0.98],
     ["-38vw", "-38vw", "38vw", "38vw"]
   );
-  const ufoY = useTransform(p, [0.32, 0.6, 0.88], ["-16vh", "-24vh", "-16vh"]);
-  const ufoOpacity = useTransform(p, [0.30, 0.32, 0.88, 0.92], [0, 1, 1, 0]);
-  const ufoRotate = useTransform(p, [0.32, 0.6, 0.88], [-6, 0, 6]);
+  const ufoY = useTransform(p, [0.24, 0.58, 0.94], ["-16vh", "-24vh", "-16vh"]);
+  const ufoOpacity = useTransform(p, [0.22, 0.24, 0.94, 0.98], [0, 1, 1, 0]);
+  const ufoRotate = useTransform(p, [0.24, 0.58, 0.94], [-6, 0, 6]);
 
   // Dark curtain dissolves softly upward + fades out after the letters are gone
   const curtainClip = useTransform(
     p,
-    [0.91, 1],
+    [0.96, 1],
     ["inset(0% 0% 0% 0%)", "inset(0% 0% 100% 0%)"]
   );
-  const curtainFade = useTransform(p, [0.91, 1], [1, 0]);
-  const stageOpacity = useTransform(p, [0, 0.06, 0.97, 1], [0, 1, 1, 0]);
+  const curtainFade = useTransform(p, [0.96, 1], [1, 0]);
+  const stageOpacity = useTransform(p, [0, 0.06, 0.985, 1], [0, 1, 1, 0]);
 
   return (
     <div ref={ref} id={id} aria-hidden="true" className={`relative ${heightClass} bg-background`}>
