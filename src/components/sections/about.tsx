@@ -6,7 +6,6 @@ import {
   Languages as LanguagesIcon,
   MapPin,
   Quote,
-  Sparkles,
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,7 +42,7 @@ export function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-2"
           >
             <ScopePortrait
               alt={`${profile.name} portrait`}
@@ -52,7 +51,7 @@ export function About() {
             />
 
             <Card className="border-arcade-line bg-arcade-card">
-              <CardContent className="space-y-2.5 p-4 text-xs sm:text-sm">
+              <CardContent className="space-y-2 p-4 text-xs sm:text-[13px]">
                 <p className="flex items-center gap-2 text-[#4E514B]">
                   <MapPin className="h-4 w-4 shrink-0 text-cyan-500" />
                   {profile.location}
@@ -60,10 +59,6 @@ export function About() {
                 <p className="flex items-start gap-2 text-[#4E514B]">
                   <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-cyan-500" />
                   <span>{profile.university} | {profile.major}</span>
-                </p>
-                <p className="flex items-center gap-2 text-[#4E514B]">
-                  <Sparkles className="h-4 w-4 shrink-0 text-cyan-500" />
-                  Focus: Web Development, IoT, Leadership
                 </p>
               </CardContent>
             </Card>

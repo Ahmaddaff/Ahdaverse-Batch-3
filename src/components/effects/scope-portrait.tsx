@@ -81,6 +81,12 @@ export function ScopePortrait({ alt, realSrc, aiSrc }: Props) {
       onTouchMove={onTouch}
       onTouchEnd={() => setActive(false)}
       className="relative mx-auto aspect-[1280/1197] w-[260px] cursor-crosshair sm:w-[280px] lg:mx-0 lg:w-[300px]"
+      style={{
+        maskImage:
+          "linear-gradient(to bottom, #000 70%, rgba(0,0,0,0.72) 84%, rgba(0,0,0,0.28) 94%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to bottom, #000 70%, rgba(0,0,0,0.72) 84%, rgba(0,0,0,0.28) 94%, transparent 100%)",
+      }}
     >
       {/* soft static aura */}
       <div
