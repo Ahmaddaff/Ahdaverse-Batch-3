@@ -331,7 +331,7 @@ export function Hero() {
             { left: "92%", top: "30%", delay: 0.8 },
             { left: "12%", top: "72%", delay: 1.5 },
             { left: "88%", top: "76%", delay: 2.2 },
-            { left: "50%", top: "4%", delay: 1.1 },
+            { left: "50%", top: "14%", delay: 1.1 },
           ].map((star, i) => (
             <motion.span
               key={i}
