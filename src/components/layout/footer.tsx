@@ -21,8 +21,8 @@ export function Footer() {
     <footer className="relative border-t border-arcade-line bg-arcade-card/60">
       <div className="container py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          {/* brand + identity — left aligned */}
-          <div>
+          {/* brand + identity — shifted right, text stays left-aligned */}
+          <div className="md:pl-12 lg:pl-20">
             <button
               type="button"
               onClick={() => window.location.reload()}

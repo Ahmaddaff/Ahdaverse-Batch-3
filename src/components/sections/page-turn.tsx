@@ -5,13 +5,19 @@ import { motion, useScroll, useSpring, useTransform, type MotionValue } from "fr
 
 const WORD = "AHDAVERSE".split("");
 
-/* Each letter owns a distinct, generous scroll slot so one scroll lifts one letter. */
-const APPEAR_START = 0.04;
-const APPEAR_STEP = 0.03;
-const APPEAR_DUR = 0.028;
-const ABDUCT_START = 0.40;
-const ABDUCT_STEP = 0.035;
-const ABDUCT_DUR = 0.032;
+/*
+ * Timeline (fraction of total PageTurn scroll):
+ *   0.00 - 0.06 : the wordmark settles in together
+ *   0.06 - 0.30 : LONG HOLD — you scroll and scroll, nothing moves yet
+ *   0.30 - 0.88 : UFO abducts one letter per generous scroll slot
+ *   0.88 - 1.00 : dark curtain wipes away into the second page
+ */
+const APPEAR_START = 0.005;
+const APPEAR_STEP = 0.006;
+const APPEAR_DUR = 0.04;
+const ABDUCT_START = 0.30;
+const ABDUCT_STEP = 0.062;
+const ABDUCT_DUR = 0.05;
 
 /** One letter of the wordmark: rises into place, then gets beamed up by the UFO. */
 function WordLetter({
@@ -64,7 +70,7 @@ function WordLetter({
  */
 export function PageTurn({
   id = "page-turn",
-  heightClass = "h-[480vh]",
+  heightClass = "h-[640vh]",
 }: {
   id?: string;
   heightClass?: string;
@@ -94,8 +100,8 @@ export function PageTurn({
   const raw = useTransform(scrollY, (y) =>
     start === null ? 0 : Math.min(1, Math.max(0, (y - start) / range))
   );
-  // heavy, slow spring — a single scroll notch only nudges progress gently
-  const p = useSpring(raw, { stiffness: 22, damping: 24, mass: 1.6 });
+  // heavy, lagging spring — scrolling advances progress slowly and smoothly
+  const p = useSpring(raw, { stiffness: 14, damping: 26, mass: 2.2 });
 
   useEffect(() => {
     const update = () => {
@@ -107,29 +113,29 @@ export function PageTurn({
   }, [scrollY, start, range]);
 
   // wordmark opacity for the surrounding ornaments
-  const wordOpacity = useTransform(p, [0.02, 0.18, 0.7, 0.78], [0, 1, 1, 0]);
+  const wordOpacity = useTransform(p, [0, 0.05, 0.86, 0.9], [0, 1, 1, 0]);
 
   const glowX = useTransform(p, [0, 1], ["18%", "72%"]);
   const glowY = useTransform(p, [0, 1], ["28%", "68%"]);
-  const glowOpacity = useTransform(p, [0, 0.2, 0.68, 0.86], [0, 0.9, 0.9, 0]);
+  const glowOpacity = useTransform(p, [0, 0.06, 0.86, 0.94], [0, 0.9, 0.9, 0]);
 
-  // UFO tracks the letter currently being abducted, one letter per scroll notch
+  // UFO only enters once the long hold ends, then tracks letters one by one
   const ufoX = useTransform(
     p,
-    [0.38, 0.4, 0.68, 0.72],
+    [0.28, 0.3, 0.84, 0.88],
     ["-38vw", "-38vw", "38vw", "38vw"]
   );
-  const ufoY = useTransform(p, [0.4, 0.54, 0.68], ["-16vh", "-24vh", "-16vh"]);
-  const ufoOpacity = useTransform(p, [0.38, 0.4, 0.68, 0.72], [0, 1, 1, 0]);
-  const ufoRotate = useTransform(p, [0.4, 0.54, 0.68], [-6, 0, 6]);
+  const ufoY = useTransform(p, [0.3, 0.56, 0.84], ["-16vh", "-24vh", "-16vh"]);
+  const ufoOpacity = useTransform(p, [0.28, 0.3, 0.84, 0.88], [0, 1, 1, 0]);
+  const ufoRotate = useTransform(p, [0.3, 0.56, 0.84], [-6, 0, 6]);
 
   // Dark curtain wipes smoothly upward after the letters are gone
   const curtainClip = useTransform(
     p,
-    [0.74, 0.98],
+    [0.88, 0.99],
     ["inset(0% 0% 0% 0%)", "inset(0% 0% 100% 0%)"]
   );
-  const stageOpacity = useTransform(p, [0, 0.1, 0.94, 1], [0, 1, 1, 0]);
+  const stageOpacity = useTransform(p, [0, 0.06, 0.97, 1], [0, 1, 1, 0]);
 
   return (
     <div ref={ref} id={id} aria-hidden="true" className={`relative ${heightClass} bg-background`}>

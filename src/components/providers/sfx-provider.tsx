@@ -2,17 +2,9 @@
 
 import * as React from "react";
 
-import { useUnlock } from "@/components/providers/unlock-provider";
-
 export type SfxName =
-  | "click"
-  | "hover"
-  | "type"
+  | "jump"
   | "coin"
-  | "unlock"
-  | "achievement"
-  | "levelup"
-  | "boot"
   | "error";
 
 interface SfxContextValue {
@@ -44,39 +36,15 @@ interface Tone {
   delay?: number;
 }
 
-/** Retro 8-bit cue sheet — everything is built from square/triangle voices. */
+/** Retro 8-bit cue sheet — minigame sounds only, built from square/triangle voices. */
 const CUES: Record<SfxName, Tone[]> = {
-  click: [{ type: "square", from: 520, to: 780, dur: 0.055, gain: 0.05 }],
-  hover: [{ type: "triangle", from: 880, to: 660, dur: 0.04, gain: 0.018 }],
-  type: [{ type: "square", from: 1180, dur: 0.02, gain: 0.022 }],
+  jump: [
+    { type: "square", from: 300, to: 620, dur: 0.11, gain: 0.045 },
+    { type: "triangle", from: 480, to: 760, dur: 0.09, gain: 0.02, delay: 0.02 },
+  ],
   coin: [
     { type: "square", from: 988, dur: 0.05, gain: 0.05 },
     { type: "square", from: 1319, dur: 0.14, gain: 0.05, delay: 0.05 },
-  ],
-  unlock: [
-    { type: "triangle", from: 523.25, dur: 0.09, gain: 0.06 },
-    { type: "triangle", from: 659.25, dur: 0.09, gain: 0.06, delay: 0.08 },
-    { type: "triangle", from: 783.99, dur: 0.09, gain: 0.06, delay: 0.16 },
-    { type: "triangle", from: 1046.5, dur: 0.22, gain: 0.06, delay: 0.24 },
-  ],
-  achievement: [
-    { type: "square", from: 659.25, dur: 0.08, gain: 0.05 },
-    { type: "square", from: 830.61, dur: 0.08, gain: 0.05, delay: 0.07 },
-    { type: "square", from: 987.77, dur: 0.08, gain: 0.05, delay: 0.14 },
-    { type: "square", from: 1318.51, dur: 0.26, gain: 0.05, delay: 0.21 },
-    { type: "triangle", from: 2637.02, dur: 0.18, gain: 0.02, delay: 0.21 },
-  ],
-  levelup: [
-    { type: "square", from: 392, dur: 0.09, gain: 0.05 },
-    { type: "square", from: 523.25, dur: 0.09, gain: 0.05, delay: 0.08 },
-    { type: "square", from: 659.25, dur: 0.09, gain: 0.05, delay: 0.16 },
-    { type: "square", from: 783.99, dur: 0.09, gain: 0.05, delay: 0.24 },
-    { type: "square", from: 1046.5, dur: 0.3, gain: 0.055, delay: 0.32 },
-    { type: "triangle", from: 130.81, to: 98, dur: 0.4, gain: 0.05, delay: 0 },
-  ],
-  boot: [
-    { type: "sine", from: 220, to: 880, dur: 0.34, gain: 0.045 },
-    { type: "square", from: 1046.5, dur: 0.1, gain: 0.04, delay: 0.34 },
   ],
   error: [{ type: "sawtooth", from: 220, to: 80, dur: 0.2, gain: 0.05 }],
 };
@@ -94,18 +62,14 @@ function readStoredPreference(): boolean {
 /**
  * Chiptune SFX engine (WebAudio, no assets) + the navbar toggle.
  *
- * The engine attaches one capture-phase pointer listener so every button and
- * link in the site gets its click blip without any existing component having
- * to know about audio. It sits inside <UnlockProvider> so it can also cheer
- * the moment the gate opens.
+ * Sounds are reserved exclusively for the minigame (jump, coin, hit). Browsing
+ * and scrolling stay completely silent; only explicit minigame calls play audio.
  */
 export function SfxProvider({ children }: { children: React.ReactNode }) {
-  const { unlocked } = useUnlock();
   const [enabled, setEnabledState] = React.useState(true);
   const ctxRef = React.useRef<AudioContext | null>(null);
   const masterRef = React.useRef<GainNode | null>(null);
   const enabledRef = React.useRef(true);
-  const wasUnlocked = React.useRef(false);
 
   React.useEffect(() => {
     const stored = readStoredPreference();
@@ -185,31 +149,6 @@ export function SfxProvider({ children }: { children: React.ReactNode }) {
     },
     [ensureContext]
   );
-
-  // one capture listener gives every control its blip — no component changes
-  React.useEffect(() => {
-    const onDown = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      const el = target?.closest?.(
-        "button, a, [role='button'], [data-cursor]"
-      ) as HTMLElement | null;
-      if (!el) return;
-      // the toggle itself (and anything asking to stay silent) must not click
-      if (el.closest("[data-sfx-mute]")) return;
-      play("click");
-    };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
-  }, [play]);
-
-  // the gate opening is the loudest moment of the site
-  React.useEffect(() => {
-    if (unlocked && !wasUnlocked.current) {
-      wasUnlocked.current = true;
-      play("unlock");
-    }
-    if (!unlocked) wasUnlocked.current = false;
-  }, [unlocked, play]);
 
   const value = React.useMemo<SfxContextValue>(
     () => ({ enabled, setEnabled, toggle, play }),

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 
 import { SectionHeading } from "@/components/section-heading";
 import { useUnlock } from "@/components/providers/unlock-provider";
+import { useSfx } from "@/components/providers/sfx-provider";
 
 /* ------------------------------------------------------------------ *
  *  Ahdaverse Runner — a short side-scrolling minigame (robbyleonardi-style)
@@ -75,6 +76,7 @@ export function Minigame() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [replay, setReplay] = useState(false);
   const { unlocked, unlock } = useUnlock();
+  const sfx = useSfx();
 
   const g = useRef({
     w: 960,
@@ -235,8 +237,9 @@ export function Minigame() {
     if (s.grounded) {
       s.vy = -13;
       s.grounded = false;
+      sfx.play("jump");
     }
-  }, []);
+  }, [sfx]);
 
   const endGame = useCallback(
     (win: boolean) => {
@@ -401,6 +404,7 @@ export function Minigame() {
         s.lives -= 1;
         s.invincible = 1600;
         s.shake = 320;
+        sfx.play("error");
         spawnBurst(bx0 + b.w / 2, by0 + b.h / 2, "#E9C446", 14);
         if (s.lives <= 0) {
           endGame(false);
@@ -426,6 +430,7 @@ export function Minigame() {
       if (overlapsX && dy < 58) {
         c.taken = true;
         s.score += 10;
+        sfx.play("coin");
         spawnBurst(px, s.h - c.y, "#0E7C86", 8);
       }
     }
@@ -437,6 +442,7 @@ export function Minigame() {
       if (overlapsX && dy < 58 && s.lives < MAX_LIVES) {
         heart.taken = true;
         s.lives += 1;
+        sfx.play("coin");
         spawnBurst(px, s.h - heart.y, "#E9C446", 14);
       }
     }
@@ -1099,7 +1105,7 @@ export function Minigame() {
                 transition={{ duration: 1.2, delay: 0.35 }}
                 className="mt-3 font-mono text-xs uppercase tracking-[0.28em] text-[#0E7C86]"
               >
-                ...tapi sebenarnya sudah finish
+                Dokumen berhasil diambil kembali
               </motion.p>
             </div>
           )}
