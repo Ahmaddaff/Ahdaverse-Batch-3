@@ -15,12 +15,25 @@ import { useUnlock } from "@/components/providers/unlock-provider";
  *  locks it again and the game has to be won once more.
  * ------------------------------------------------------------------ */
 
-type Phase = "ready" | "playing" | "over" | "win";
+type Phase = "ready" | "playing" | "crashing" | "over" | "win";
 
 const TOTAL_LEN = 3000; // single universe run, no zones
+const CRASH_TRIGGER = TOTAL_LEN - 220; // UFO swoops in just before the finish
+const CRASH_MS = 2200; // fake "game rusak" crash animation before the real win
 const GROUND_H = 64;
 const START_LIVES = 3;
 const MAX_LIVES = 3; // lives cap at 3; hearts only appear after a hit
+
+interface SkyUfo {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  s: number;
+  turn: number;
+  ph: number;
+  tilt: number;
+}
 
 interface Bug {
   x: number;
@@ -85,6 +98,8 @@ export function Minigame() {
     hearts: [] as Heart[],
     particles: [] as Particle[],
     stars: [] as { x: number; y: number; r: number; p: number }[],
+    ufos: [] as SkyUfo[],
+    crashT: 0,
     raf: 0,
     running: false,
     inView: false,
@@ -149,6 +164,18 @@ export function Minigame() {
         r: Math.random() * 1.4 + 0.4,
         p: Math.random() * Math.PI * 2,
       }));
+      // erratic wandering UFOs in the sky — each darts back and forth on its own
+      const scales = [1.0, 0.72, 0.55, 0.85];
+      s.ufos = scales.map((scale, i) => ({
+        x: s.w * (0.18 + i * 0.21),
+        y: s.h * (0.13 + (i % 2) * 0.12),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 0.9),
+        vy: (Math.random() - 0.5) * 0.6,
+        s: scale,
+        turn: Math.random() * 1800,
+        ph: Math.random() * Math.PI * 2,
+        tilt: 0,
+      }));
       // if the loop is parked (off-screen / after win), repaint once so a
       // rotation or resize doesn't leave a cleared/blank canvas.
       if (!s.running) render(performance.now());
@@ -197,6 +224,7 @@ export function Minigame() {
     s.chips = [];
     s.hearts = [];
     s.particles = [];
+    s.crashT = 0;
     phaseRef.current = "playing";
     setPhase("playing");
     loopCtl.current.start();
@@ -242,6 +270,25 @@ export function Minigame() {
     s.camX += s.speed * f;
     s.runT += dt;
 
+    // erratic sky UFOs: random course changes + soft screen bounds
+    for (const u of s.ufos) {
+      u.turn -= dt;
+      if (u.turn <= 0) {
+        u.turn = 350 + Math.random() * 950;
+        u.vx = (Math.random() - 0.5) * 3.2;
+        u.vy = (Math.random() - 0.5) * 1.6;
+        if (Math.abs(u.vx) < 0.5) u.vx = (u.vx < 0 ? -1 : 1) * 0.7;
+      }
+      u.x += u.vx * f;
+      u.y += u.vy * f;
+      const pad = 50;
+      if (u.x < pad) { u.x = pad; u.vx = Math.abs(u.vx); }
+      if (u.x > s.w - pad) { u.x = s.w - pad; u.vx = -Math.abs(u.vx); }
+      if (u.y < 44) { u.y = 44; u.vy = Math.abs(u.vy); }
+      if (u.y > s.h * 0.52) { u.y = s.h * 0.52; u.vy = -Math.abs(u.vy); }
+      u.tilt = Math.max(-0.3, Math.min(0.3, u.vx * 0.09));
+    }
+
     // character physics
     if (!s.grounded) {
       s.vy += 0.6 * f;
@@ -273,8 +320,13 @@ export function Minigame() {
     if (s.invincible > 0) s.invincible -= dt;
     if (s.shake > 0) s.shake -= dt;
 
-    if (s.camX >= TOTAL_LEN) {
-      endGame(true);
+    // just before the finish, a rogue UFO "crashes" the screen (fake glitch,
+    // actually the finish celebration) before opening Dokumen Pencapaian
+    if (s.camX >= CRASH_TRIGGER) {
+      s.crashT = 0;
+      s.shake = 260;
+      phaseRef.current = "crashing";
+      setPhase("crashing");
       return;
     }
 
@@ -412,6 +464,20 @@ export function Minigame() {
     s.particles = s.particles.filter((p) => p.life > 0);
   };
 
+  /* fake crash: the UFO hits the screen, glitches, then reveals the real win */
+  const updateCrash = (dt: number) => {
+    const s = g.current;
+    const f = dt / 16.667;
+    s.crashT += dt;
+    s.camX = Math.min(TOTAL_LEN, s.camX + s.speed * f);
+    // keep the screen shaking/jittering during the crash
+    s.shake = Math.max(s.shake, s.crashT < 900 ? 120 : 40);
+    updateParticles(dt);
+    if (s.crashT >= CRASH_MS) {
+      endGame(true);
+    }
+  };
+
   /* ---------- render ---------- */
   const render = (ts: number) => {
     const canvas = canvasRef.current;
@@ -458,55 +524,44 @@ export function Minigame() {
       }
     }
 
-    // UFOs drifting across the sky
-    const ufos = [
-      { bx: 0.22, by: 0.20, s: 1.0, sp: 0.55, ph: 0 },
-      { bx: 0.68, by: 0.14, s: 0.72, sp: 0.35, ph: 2.1 },
-      { bx: 0.44, by: 0.30, s: 0.55, sp: 0.75, ph: 4.3 },
-    ];
-    for (const u of ufos) {
-      const ux = ((u.bx * w - s.camX * u.sp * 0.12 + t * 26 * u.sp) % (w + 140) + (w + 140)) % (w + 140) - 70;
-      const uy = u.by * h + Math.sin(t * 1.3 + u.ph) * 10;
-      const us = u.s;
-      ctx.save();
-      ctx.translate(ux, uy);
-      ctx.scale(us, us);
-      // beam
-      const beam = ctx.createLinearGradient(0, 6, 0, 46);
-      beam.addColorStop(0, "rgba(14,124,134,0.20)");
-      beam.addColorStop(1, "rgba(14,124,134,0)");
-      ctx.fillStyle = beam;
-      ctx.beginPath();
-      ctx.moveTo(-7, 6);
-      ctx.lineTo(7, 6);
-      ctx.lineTo(22, 46);
-      ctx.lineTo(-22, 46);
-      ctx.closePath();
-      ctx.fill();
-      // dome
-      ctx.fillStyle = "rgba(14,124,134,0.55)";
-      ctx.beginPath();
-      ctx.ellipse(0, -3, 11, 8, 0, Math.PI, 0);
-      ctx.fill();
-      // saucer body
-      ctx.fillStyle = "#1A1B19";
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(233,196,70,0.85)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      // blinking lights
-      for (let k = -1; k <= 1; k++) {
-        const lit = 0.35 + 0.65 * Math.abs(Math.sin(t * 4 + u.ph + k));
-        ctx.fillStyle = `rgba(233,196,70,${lit})`;
+    // erratic sky UFOs darting back and forth
+    for (const u of s.ufos) {
+      drawUfo(ctx, u.x, u.y, u.s, u.tilt, t, u.ph);
+    }
+
+    // crashing UFO: swoops in from the top-right, hits the screen, glitches
+    if (phaseRef.current === "crashing") {
+      const cp = Math.min(1, s.crashT / CRASH_MS);
+      const dive = Math.min(1, s.crashT / 700);
+      const ease = 1 - Math.pow(1 - dive, 3);
+      const ux = w * (1.15 - ease * 0.65) + Math.sin(s.crashT * 0.04) * 8;
+      const uy = h * (-0.12 + ease * 0.46) + Math.sin(s.crashT * 0.05) * 6;
+      const sc = 1.5 + ease * 1.5;
+      drawUfo(ctx, ux, uy, sc, Math.sin(s.crashT * 0.02) * 0.25, t, 0);
+      // impact shockwave + expanding scan ring
+      if (s.crashT > 620) {
+        const ring = (s.crashT - 620) / 14;
+        ctx.save();
+        ctx.strokeStyle = `rgba(14,124,134,${Math.max(0, 0.55 - ring / 60)})`;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(k * 10, 3, 1.8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(w * 0.5, h * 0.34, ring, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.restore();
+      // horizontal glitch bars across the "broken" screen
+      const bars = 6;
+      for (let i = 0; i < bars; i++) {
+        const gy2 = ((i * 97 + Math.floor(s.crashT * 0.6)) % Math.round(h));
+        const gh = 2 + (i % 3) * 3;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(14,124,134,0.22)" : "rgba(233,196,70,0.24)";
+        ctx.fillRect((Math.sin(t * 9 + i) * 0.5 + 0.5) * 40, gy2, w, gh);
+      }
+      // brief chromatic tint at impact
+      if (s.crashT > 620 && s.crashT < 1100) {
+        ctx.fillStyle = "rgba(14,124,134,0.06)";
+        ctx.fillRect(0, 0, w, h);
+      }
     }
 
     // ground
@@ -580,78 +635,110 @@ export function Minigame() {
       ctx.restore();
     }
 
-    // bugs — detailed obstacles: oval body, animated legs, curved antennae, pulsing eyes
+    // aliens — living creatures: breathing body, blinking eyes, wriggling
+    // antennae & tentacles, expressive mouth, pupils that track the runner
     for (const b of s.bugs) {
       const bx = b.x - s.camX;
       if (bx < -60 || bx > w + 60) continue;
       const by = h - b.y - b.h + (b.kind === "air" ? Math.sin(t * 4 + b.bob) * 6 : 0);
       const cx2 = bx + b.w / 2;
       const cy2 = by + b.h / 2;
-      // universe palette: alternate teal and gold for a lively cosmic feel
       const baseColor = b.kind === "air" ? "#0E7C86" : "#E9C446";
+      const breath = 1 + 0.07 * Math.sin(t * 3.6 + b.bob);
+      const sway = Math.sin(t * 2.4 + b.bob) * 0.06;
       ctx.save();
       ctx.translate(cx2, cy2);
-      // outer glow
+      ctx.rotate(sway);
+      ctx.scale(breath, 2 - breath); // squash & stretch as it breathes
+
+      // soft living aura
       ctx.shadowColor = baseColor;
-      ctx.shadowBlur = 14;
-      // body (oval)
+      ctx.shadowBlur = 18;
       ctx.fillStyle = baseColor;
       ctx.beginPath();
       ctx.ellipse(0, 0, b.w / 2, b.h / 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
-      // body highlight
-      ctx.fillStyle = "rgba(255,255,255,0.18)";
+
+      // glossy highlight + alien spots
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
       ctx.beginPath();
-      ctx.ellipse(-b.w * 0.15, -b.h * 0.2, b.w * 0.25, b.h * 0.15, 0, 0, Math.PI * 2);
+      ctx.ellipse(-b.w * 0.16, -b.h * 0.22, b.w * 0.24, b.h * 0.13, -0.3, 0, Math.PI * 2);
       ctx.fill();
-      // 6 animated legs (3 pairs)
-      const legPhase = t * 7 + b.bob;
+      ctx.fillStyle = "rgba(26,27,25,0.10)";
+      ctx.beginPath();
+      ctx.arc(b.w * 0.22, b.h * 0.16, 2.4, 0, Math.PI * 2);
+      ctx.arc(b.w * 0.08, b.h * 0.26, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // wriggling tentacle legs
+      const legPhase = t * 8 + b.bob;
       ctx.strokeStyle = baseColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.lineCap = "round";
       for (let i = -1; i <= 1; i++) {
-        const swing = Math.sin(legPhase + i * 1.3) * 3;
+        const swing = Math.sin(legPhase + i * 1.4) * 4;
         ctx.beginPath();
-        ctx.moveTo(-b.w * 0.12, b.h * 0.25 + i * 4);
-        ctx.lineTo(-b.w * 0.12 - 5 + swing, b.h * 0.25 + i * 4 + 7);
+        ctx.moveTo(-b.w * 0.16, b.h * 0.3 + i * 3);
+        ctx.quadraticCurveTo(-b.w * 0.22 - swing * 0.5, b.h * 0.36 + i * 3, -b.w * 0.18 - swing, b.h * 0.44 + i * 3);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(b.w * 0.12, b.h * 0.25 + i * 4);
-        ctx.lineTo(b.w * 0.12 + 5 - swing, b.h * 0.25 + i * 4 + 7);
+        ctx.moveTo(b.w * 0.16, b.h * 0.3 + i * 3);
+        ctx.quadraticCurveTo(b.w * 0.22 + swing * 0.5, b.h * 0.36 + i * 3, b.w * 0.18 + swing, b.h * 0.44 + i * 3);
         ctx.stroke();
       }
-      // curved antennae
+
+      // wiggling antennae with glowing tips
+      const antWig = Math.sin(t * 5 + b.bob) * 3;
       ctx.strokeStyle = "rgba(26, 27, 25,0.65)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(-b.w * 0.18, -b.h * 0.42);
-      ctx.quadraticCurveTo(-b.w * 0.28, -b.h * 0.62, -b.w * 0.22, -b.h * 0.72);
+      ctx.quadraticCurveTo(-b.w * 0.3, -b.h * 0.64, -b.w * 0.24 + antWig, -b.h * 0.78);
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(b.w * 0.18, -b.h * 0.42);
-      ctx.quadraticCurveTo(b.w * 0.28, -b.h * 0.62, b.w * 0.22, -b.h * 0.72);
+      ctx.quadraticCurveTo(b.w * 0.3, -b.h * 0.64, b.w * 0.24 - antWig, -b.h * 0.78);
       ctx.stroke();
-      // antennae tips (glowing)
-      const tipGlow = 0.6 + 0.4 * Math.sin(t * 5 + b.bob);
+      const tipGlow = 0.55 + 0.45 * Math.sin(t * 6 + b.bob);
       ctx.fillStyle = `rgba(26, 27, 25,${tipGlow})`;
-      ctx.shadowColor = "#1A1B19";
-      ctx.shadowBlur = 6;
+      ctx.shadowColor = baseColor;
+      ctx.shadowBlur = 7;
       ctx.beginPath();
-      ctx.arc(-b.w * 0.22, -b.h * 0.72, 2, 0, Math.PI * 2);
-      ctx.arc(b.w * 0.22, -b.h * 0.72, 2, 0, Math.PI * 2);
+      ctx.arc(-b.w * 0.24 + antWig, -b.h * 0.78, 2.3, 0, Math.PI * 2);
+      ctx.arc(b.w * 0.24 - antWig, -b.h * 0.78, 2.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
-      // pulsing eyes
-      const eyePulse = 0.7 + 0.3 * Math.sin(t * 3 + b.bob);
-      ctx.fillStyle = `rgba(26, 27, 25,${eyePulse})`;
-      ctx.shadowColor = "#1A1B19";
-      ctx.shadowBlur = 5;
+
+      // blinking eyes — pupils glance toward the runner (left)
+      const blink = (Math.sin(t * 1.7 + b.bob * 3) > 0.96) ? 0.12 : 1;
+      const eyeY = -b.h * 0.12;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * b.w * 0.18, eyeY);
+        ctx.scale(1, blink);
+        ctx.fillStyle = "#FAFAF8";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3.6, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1A1B19";
+        ctx.beginPath();
+        ctx.arc(-1.2, 0.3, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.beginPath();
+        ctx.arc(-1.9, -0.7, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // little animated mouth
+      const mouthOpen = 1 + Math.sin(t * 4 + b.bob) * 0.5;
+      ctx.fillStyle = "rgba(26,27,25,0.7)";
       ctx.beginPath();
-      ctx.arc(-b.w * 0.18, -b.h * 0.12, 2.8, 0, Math.PI * 2);
-      ctx.arc(b.w * 0.18, -b.h * 0.12, 2.8, 0, Math.PI * 2);
+      ctx.ellipse(0, b.h * 0.12, 2.6, 1.4 * mouthOpen, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
+
       ctx.restore();
     }
 
@@ -783,6 +870,9 @@ export function Minigame() {
             update(dt);
             // the run must repaint every frame — without this the canvas keeps
             // showing the last "ready" frame while the state advances silently
+            render(ts);
+          } else if (phaseRef.current === "crashing") {
+            updateCrash(dt);
             render(ts);
           } else if (phaseRef.current === "win" || phaseRef.current === "over") {
             updateParticles(dt);
@@ -945,7 +1035,7 @@ export function Minigame() {
         {gameCompleted ? (
           <div className="flex h-[380px] flex-col items-center justify-center gap-4 rounded-2xl border border-arcade-line bg-arcade-bg shadow-[0_0_60px_rgba(26, 27, 25,0.20)] sm:h-[460px]">
             <p className="font-display text-2xl font-extrabold text-[#0E7C86] sm:text-3xl">
-              Dokumen Pencapaian sudah terbuka
+              Dokumen Pencapaian sudah berhasil diambil kembali
             </p>
             <button
               onClick={startReplay}
@@ -974,7 +1064,7 @@ export function Minigame() {
                 AHDAVERSE <span className="text-[#0E7C86]">RUNNER</span>
               </p>
               <p className="max-w-sm text-sm text-[#5F625C]">
-                Lompat hindari bug dan kumpulkan chip sampai garis finish untuk membuka halaman Dokumen Pencapaian. Cuma beberapa detik.
+                Alien mencuri Dokumen Pencapaian Dafanda. Bantu dia mengejar, lompat hindari alien, dan raih garis finish untuk mengambilnya kembali. Cuma beberapa detik.
               </p>
               <button
                 type="button"
@@ -992,6 +1082,28 @@ export function Minigame() {
             </div>
           )}
 
+          {phase === "crashing" && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#0B0E10]/10 px-6 text-center">
+              <motion.p
+                initial={{ opacity: 0, scale: 1.3, x: -8 }}
+                animate={{ opacity: [0, 1, 0.8, 1, 0.9, 1], scale: [1.3, 1, 1.02, 0.99, 1], x: [-8, 6, -4, 3, 0] }}
+                transition={{ duration: 0.9, ease: "easeOut" }}
+                className="font-condensed text-5xl uppercase tracking-[0.04em] text-[#E9C446] drop-shadow-[0_0_18px_rgba(14,124,134,0.8)] sm:text-7xl"
+                style={{ textShadow: "3px 0 rgba(14,124,134,0.7), -3px 0 rgba(233,196,70,0.6)" }}
+              >
+                GAME RUSAK
+              </motion.p>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.9, 0.6, 0.9] }}
+                transition={{ duration: 1.2, delay: 0.35 }}
+                className="mt-3 font-mono text-xs uppercase tracking-[0.28em] text-[#0E7C86]"
+              >
+                ...tapi sebenarnya sudah finish
+              </motion.p>
+            </div>
+          )}
+
           {phase === "over" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-arcade-bg/95">
               <p className="font-condensed text-4xl uppercase tracking-wide text-[#8F6F18] sm:text-5xl">
@@ -1001,7 +1113,7 @@ export function Minigame() {
                 SKOR {g.current.score}
               </p>
               <p className="font-mono text-[11px] text-[#5F625C]">
-                Selesaikan lari untuk membuka Dokumen Pencapaian
+                Dokumen belum berhasil diambil. Bantu Dafanda sekali lagi
               </p>
               <button
                 onClick={resetGame}
@@ -1015,13 +1127,13 @@ export function Minigame() {
           {phase === "win" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-arcade-bg/95">
               <p className="font-condensed text-4xl uppercase tracking-wide text-[#0E7C86] sm:text-5xl">
-                DOKUMEN PENCAPAIAN TERBUKA!
+                DOKUMEN BERHASIL DIAMBIL!
               </p>
               <p className="font-mono text-sm text-[#4E514B]">
                 SKOR {g.current.score}
               </p>
               <p className="rounded-full border border-[#0E7C86]/30 bg-[#0E7C86]/10 px-4 py-1.5 font-mono text-[11px] text-[#0E7C86]">
-                ✓ Halaman Dokumen Pencapaian sudah terbuka
+                ✓ Dafanda mendapatkan kembali Dokumen Pencapaiannya
               </p>
               <button
                 onClick={goCertificates}
@@ -1038,6 +1150,57 @@ export function Minigame() {
 }
 
 /* ------------------------------------------------------------------ */
+
+function drawUfo(
+  ctx: CanvasRenderingContext2D,
+  ux: number,
+  uy: number,
+  us: number,
+  tilt: number,
+  t: number,
+  ph: number
+) {
+  ctx.save();
+  ctx.translate(ux, uy);
+  ctx.rotate(tilt);
+  ctx.scale(us, us);
+  // beam
+  const beam = ctx.createLinearGradient(0, 6, 0, 46);
+  beam.addColorStop(0, "rgba(14,124,134,0.20)");
+  beam.addColorStop(1, "rgba(14,124,134,0)");
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(-7, 6);
+  ctx.lineTo(7, 6);
+  ctx.lineTo(22, 46);
+  ctx.lineTo(-22, 46);
+  ctx.closePath();
+  ctx.fill();
+  // dome
+  ctx.fillStyle = "rgba(14,124,134,0.55)";
+  ctx.beginPath();
+  ctx.ellipse(0, -3, 11, 8, 0, Math.PI, 0);
+  ctx.fill();
+  // saucer body
+  ctx.fillStyle = "#1A1B19";
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(233,196,70,0.85)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // blinking lights
+  for (let k = -1; k <= 1; k++) {
+    const lit = 0.35 + 0.65 * Math.abs(Math.sin(t * 4 + ph + k));
+    ctx.fillStyle = `rgba(233,196,70,${lit})`;
+    ctx.beginPath();
+    ctx.arc(k * 10, 3, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 
 function roundRect(
   ctx: CanvasRenderingContext2D,

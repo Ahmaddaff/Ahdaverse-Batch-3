@@ -5,6 +5,14 @@ import { motion, useScroll, useSpring, useTransform, type MotionValue } from "fr
 
 const WORD = "AHDAVERSE".split("");
 
+/* Each letter owns a distinct, generous scroll slot so one scroll lifts one letter. */
+const APPEAR_START = 0.04;
+const APPEAR_STEP = 0.03;
+const APPEAR_DUR = 0.028;
+const ABDUCT_START = 0.40;
+const ABDUCT_STEP = 0.035;
+const ABDUCT_DUR = 0.032;
+
 /** One letter of the wordmark: rises into place, then gets beamed up by the UFO. */
 function WordLetter({
   char,
@@ -15,24 +23,24 @@ function WordLetter({
   index: number;
   p: MotionValue<number>;
 }) {
-  const appear = 0.04 + index * 0.022;
-  const abduct = 0.42 + index * 0.024;
+  const appear = APPEAR_START + index * APPEAR_STEP;
+  const abduct = ABDUCT_START + index * ABDUCT_STEP;
 
   const y = useTransform(
     p,
-    [0, appear, appear + 0.075, abduct, abduct + 0.08, 1],
+    [0, appear, appear + APPEAR_DUR, abduct, abduct + ABDUCT_DUR, 1],
     ["115%", "115%", "0%", "0%", "-190%", "-190%"]
   );
   const opacity = useTransform(
     p,
-    [0, appear, appear + 0.055, abduct, abduct + 0.075, 1],
+    [0, appear, appear + APPEAR_DUR * 0.8, abduct, abduct + ABDUCT_DUR * 0.9, 1],
     [0, 0, 1, 1, 0, 0]
   );
-  const rotate = useTransform(p, [abduct, abduct + 0.08], [0, -16]);
-  const scale = useTransform(p, [abduct, abduct + 0.08], [1, 0.55]);
+  const rotate = useTransform(p, [abduct, abduct + ABDUCT_DUR], [0, -16]);
+  const scale = useTransform(p, [abduct, abduct + ABDUCT_DUR], [1, 0.55]);
   const blur = useTransform(
     p,
-    [0, appear, appear + 0.06, abduct, abduct + 0.08, 1],
+    [0, appear, appear + APPEAR_DUR, abduct, abduct + ABDUCT_DUR, 1],
     [8, 8, 0, 0, 7, 7]
   );
   const filter = useTransform(blur, (b) => `blur(${b}px)`);
@@ -56,7 +64,7 @@ function WordLetter({
  */
 export function PageTurn({
   id = "page-turn",
-  heightClass = "h-[320vh]",
+  heightClass = "h-[480vh]",
 }: {
   id?: string;
   heightClass?: string;
@@ -86,7 +94,8 @@ export function PageTurn({
   const raw = useTransform(scrollY, (y) =>
     start === null ? 0 : Math.min(1, Math.max(0, (y - start) / range))
   );
-  const p = useSpring(raw, { stiffness: 46, damping: 20, mass: 1 });
+  // heavy, slow spring — a single scroll notch only nudges progress gently
+  const p = useSpring(raw, { stiffness: 22, damping: 24, mass: 1.6 });
 
   useEffect(() => {
     const update = () => {
@@ -98,29 +107,29 @@ export function PageTurn({
   }, [scrollY, start, range]);
 
   // wordmark opacity for the surrounding ornaments
-  const wordOpacity = useTransform(p, [0.02, 0.18, 0.62, 0.7], [0, 1, 1, 0]);
+  const wordOpacity = useTransform(p, [0.02, 0.18, 0.7, 0.78], [0, 1, 1, 0]);
 
   const glowX = useTransform(p, [0, 1], ["18%", "72%"]);
   const glowY = useTransform(p, [0, 1], ["28%", "68%"]);
-  const glowOpacity = useTransform(p, [0, 0.2, 0.6, 0.82], [0, 0.9, 0.9, 0]);
+  const glowOpacity = useTransform(p, [0, 0.2, 0.68, 0.86], [0, 0.9, 0.9, 0]);
 
-  // UFO sweeps across the wordmark, collecting letters one by one
+  // UFO tracks the letter currently being abducted, one letter per scroll notch
   const ufoX = useTransform(
     p,
-    [0.38, 0.42, 0.64, 0.68],
+    [0.38, 0.4, 0.68, 0.72],
     ["-38vw", "-38vw", "38vw", "38vw"]
   );
-  const ufoY = useTransform(p, [0.42, 0.53, 0.64], ["-16vh", "-24vh", "-16vh"]);
-  const ufoOpacity = useTransform(p, [0.38, 0.42, 0.62, 0.68], [0, 1, 1, 0]);
-  const ufoRotate = useTransform(p, [0.42, 0.53, 0.64], [-6, 0, 6]);
+  const ufoY = useTransform(p, [0.4, 0.54, 0.68], ["-16vh", "-24vh", "-16vh"]);
+  const ufoOpacity = useTransform(p, [0.38, 0.4, 0.68, 0.72], [0, 1, 1, 0]);
+  const ufoRotate = useTransform(p, [0.4, 0.54, 0.68], [-6, 0, 6]);
 
   // Dark curtain wipes smoothly upward after the letters are gone
   const curtainClip = useTransform(
     p,
-    [0.68, 0.98],
+    [0.74, 0.98],
     ["inset(0% 0% 0% 0%)", "inset(0% 0% 100% 0%)"]
   );
-  const stageOpacity = useTransform(p, [0, 0.1, 0.92, 1], [0, 1, 1, 0]);
+  const stageOpacity = useTransform(p, [0, 0.1, 0.94, 1], [0, 1, 1, 0]);
 
   return (
     <div ref={ref} id={id} aria-hidden="true" className={`relative ${heightClass} bg-background`}>

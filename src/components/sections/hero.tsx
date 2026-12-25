@@ -50,8 +50,8 @@ export function Hero() {
   );
 
   useEffect(() => {
-    // on desktop, raise the portrait so the head aligns with the top of "AHMAD"
-    const syncLift = () => desktopLift.set(window.innerWidth >= 1024 ? -90 : 0);
+    // on desktop, raise the portrait so the hair aligns with the top of "AHMAD"
+    const syncLift = () => desktopLift.set(window.innerWidth >= 1024 ? -156 : 0);
     syncLift();
     window.addEventListener("resize", syncLift, { passive: true });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -79,12 +79,12 @@ export function Hero() {
       id="home"
       className="relative flex items-center overflow-hidden bg-background pb-2 pt-28"
     >
-      {/* daytime gibbous moon in the bright sky — realistic texture, enlarged, slow float */}
+      {/* daytime gibbous moon — tucked right into the top-right corner */}
       <motion.div
         aria-hidden="true"
-        animate={{ y: [0, -12, 0], opacity: [0.88, 1, 0.88] }}
+        animate={{ y: [0, -10, 0], opacity: [0.9, 1, 0.9] }}
         transition={{ duration: 10, ease: "easeInOut", repeat: Infinity }}
-        className="pointer-events-none absolute right-[4%] top-10 z-0 hidden w-40 sm:block lg:right-[6%] lg:top-12 lg:w-56"
+        className="pointer-events-none absolute -right-8 -top-10 z-0 hidden w-44 sm:block lg:-right-10 lg:-top-14 lg:w-60"
       >
         <Image
           src="/images/moon-gibbous.png"
@@ -95,12 +95,12 @@ export function Hero() {
           className="h-auto w-full drop-shadow-[0_0_42px_rgba(233,196,70,0.30)]"
         />
       </motion.div>
-      {/* faint orbital arc around the daytime moon */}
+      {/* faint orbital arc around the corner moon */}
       <motion.div
         aria-hidden="true"
         animate={{ rotate: 360 }}
         transition={{ duration: 60, ease: "linear", repeat: Infinity }}
-        className="pointer-events-none absolute right-[3.2%] top-[8%] z-0 hidden h-52 w-52 sm:block lg:right-[5%] lg:top-[10%] lg:h-72 lg:w-72"
+        className="pointer-events-none absolute -right-12 -top-14 z-0 hidden h-56 w-56 sm:block lg:-right-14 lg:-top-20 lg:h-72 lg:w-72"
       >
         <span className="absolute inset-0 rounded-full border border-dashed border-[#0E7C86]/20" />
         <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#0E7C86]/50" />
@@ -270,8 +270,46 @@ export function Hero() {
                 strokeWidth="0.8"
                 strokeDasharray="3 9"
               />
+              {/* small satellites orbiting along the tilted rings */}
+              <circle r="4" fill="#0E7C86">
+                <animateMotion dur="12s" repeatCount="indefinite" path="M 92 430 A 228 72 -24 1 0 548 430 A 228 72 -24 1 0 92 430" />
+              </circle>
+              <circle r="3.5" fill="#E9C446">
+                <animateMotion dur="16s" repeatCount="indefinite" path="M 20 430 A 300 138 26 1 0 620 430 A 300 138 26 1 0 20 430" />
+              </circle>
             </motion.g>
           </svg>
+
+          {/* slow sweeping radar arc around the portrait */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 14, ease: "linear", repeat: Infinity }}
+            className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[92%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              background:
+                "conic-gradient(from 0deg, transparent 0deg, transparent 285deg, rgba(14,124,134,0.10) 350deg, rgba(47,179,189,0.22) 360deg)",
+              maskImage: "radial-gradient(closest-side, transparent 38%, #000 100%)",
+              WebkitMaskImage: "radial-gradient(closest-side, transparent 38%, #000 100%)",
+            }}
+          />
+
+          {/* drifting ambient data sparks */}
+          {[
+            { left: "20%", top: "34%", dur: 5.2, delay: 0 },
+            { left: "78%", top: "58%", dur: 6.4, delay: 1.3 },
+            { left: "32%", top: "80%", dur: 4.8, delay: 2.1 },
+            { left: "70%", top: "22%", dur: 5.9, delay: 0.7 },
+          ].map((sp, i) => (
+            <motion.span
+              key={i}
+              aria-hidden="true"
+              animate={{ y: [0, -18, 0], opacity: [0.2, 0.85, 0.2], scale: [0.8, 1.3, 0.8] }}
+              transition={{ duration: sp.dur, delay: sp.delay, ease: "easeInOut", repeat: Infinity }}
+              style={{ left: sp.left, top: sp.top }}
+              className={`pointer-events-none absolute z-0 h-1.5 w-1.5 rounded-full ${i % 2 ? "bg-[#E9C446]" : "bg-[#0E7C86]"}`}
+            />
+          ))}
 
           {/* animated universe HUD around the portrait */}
           <motion.div

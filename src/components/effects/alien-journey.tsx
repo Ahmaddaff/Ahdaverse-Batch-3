@@ -1,125 +1,125 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { TypingText } from "@/components/effects/typing-text";
 
 /**
- * Alien journey telemetry: a UFO cruises along a curved dashed flight path from
- * the right and locks onto the destination beacon on the left, which points at
- * the portrait photo in the neighbouring column.
+ * A quiet, ambient universe touch: one small UFO drifts smoothly along a soft
+ * fading arc toward the portrait in the neighbouring column, its gentle beam
+ * travelling with it. No harsh HUD chrome — just a calm, natural motion.
  */
 export function AlienJourney() {
   return (
-    <div className="mt-6 flex flex-1 flex-col justify-center overflow-hidden rounded-2xl border border-dashed border-[#0E7C86]/25 bg-[#0E7C86]/[0.025] px-4 py-4">
+    <div className="mt-6 flex flex-1 flex-col justify-center overflow-hidden rounded-2xl border border-[#0E7C86]/15 bg-[#0E7C86]/[0.02] px-4 py-4">
       {/* flight lane */}
       <div className="relative w-full">
         <svg
-          viewBox="0 0 600 118"
-          className="h-[118px] w-full overflow-visible"
+          viewBox="0 0 600 122"
+          className="h-[122px] w-full overflow-visible"
           fill="none"
           aria-hidden="true"
         >
           <defs>
-            <path id="ufo-flight-path" d="M 566 66 C 430 8, 250 12, 86 66" />
-            <linearGradient id="beamFade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#E9C446" stopOpacity="0.55" />
+            {/* smooth gliding arc from the right toward the portrait on the left */}
+            <path id="ufo-flight-path" d="M 560 78 C 440 26, 250 22, 118 70" />
+            {/* trajectory fades softly at both ends so it doesn't look like a wire */}
+            <linearGradient id="trailFade" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0%" stopColor="#0E7C86" stopOpacity="0" />
+              <stop offset="22%" stopColor="#0E7C86" stopOpacity="0.28" />
+              <stop offset="78%" stopColor="#0E7C86" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#0E7C86" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id="destGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#E9C446" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#E9C446" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="ufoBeam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#E9C446" stopOpacity="0.32" />
               <stop offset="100%" stopColor="#E9C446" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* twinkling starfield */}
+          {/* a few soft, slowly breathing stars */}
           {[
-            [120, 26, 1.4], [210, 96, 1.1], [310, 22, 1.6], [405, 98, 1.2],
-            [500, 30, 1.3], [545, 96, 1], [160, 100, 1], [355, 78, 1.2],
-            [270, 44, 1], [460, 52, 1.4], [70, 34, 1.2], [585, 60, 1],
+            [150, 30, 1.2], [235, 92, 1], [320, 26, 1.3], [410, 96, 1],
+            [495, 40, 1.1], [545, 96, 0.9], [190, 100, 0.9], [370, 68, 1],
           ].map(([x, y, r], i) => (
             <circle key={i} cx={x} cy={y} r={r} fill="#0E7C86">
               <animate
                 attributeName="opacity"
-                values="0.15;0.8;0.15"
-                dur={`${2.4 + (i % 4) * 0.6}s`}
-                begin={`${(i % 5) * 0.35}s`}
+                values="0.12;0.55;0.12"
+                dur={`${3.4 + (i % 4) * 0.7}s`}
+                begin={`${(i % 5) * 0.4}s`}
                 repeatCount="indefinite"
               />
             </circle>
           ))}
 
-          {/* curved dotted trajectory */}
+          {/* faint, fading trajectory */}
           <path
-            d="M 566 66 C 430 8, 250 12, 86 66"
-            stroke="#0E7C86"
-            strokeOpacity="0.3"
+            d="M 560 78 C 440 26, 250 22, 118 70"
+            stroke="url(#trailFade)"
             strokeWidth="1.2"
-            strokeDasharray="4 8"
+            strokeDasharray="3 9"
             strokeLinecap="round"
           />
-          <path
-            d="M 86 66 L 26 66"
-            stroke="#0E7C86"
-            strokeOpacity="0.18"
-            strokeWidth="1"
-            strokeDasharray="2 6"
-          />
 
-          {/* destination beacon at left (aimed at the portrait) */}
-          <g transform="translate(86 66)">
-            <circle r="20" fill="none" stroke="#0E7C86" strokeOpacity="0.22" strokeWidth="1">
-              <animate attributeName="r" values="14;26;14" dur="3.2s" repeatCount="indefinite" />
-              <animate attributeName="stroke-opacity" values="0.35;0.05;0.35" dur="3.2s" repeatCount="indefinite" />
+          {/* soft destination glow near the portrait — breathes gently */}
+          <g transform="translate(112 70)">
+            <circle r="30" fill="url(#destGlow)">
+              <animate attributeName="opacity" values="0.4;0.9;0.4" dur="4.5s" repeatCount="indefinite" />
             </circle>
-            <circle r="11" fill="#FAFAF8" stroke="#0E7C86" strokeOpacity="0.4" strokeWidth="1" />
-            <circle r="4" fill="#0E7C86" />
-            <circle r="1.6" fill="#E9C446" />
-            {/* tractor beam pulsing when the UFO arrives */}
-            <path d="M -12 8 L -22 46 L 22 46 L 12 8 Z" fill="url(#beamFade)">
-              <animate attributeName="opacity" values="0;0.1;0.75;0.2;0" dur="7s" keyTimes="0;0.65;0.8;0.9;1" repeatCount="indefinite" />
-            </path>
+            <circle r="9" fill="none" stroke="#0E7C86" strokeOpacity="0.22" strokeWidth="1">
+              <animate attributeName="r" values="8;14;8" dur="4.5s" repeatCount="indefinite" />
+              <animate attributeName="stroke-opacity" values="0.3;0.06;0.3" dur="4.5s" repeatCount="indefinite" />
+            </circle>
+            <circle r="2.6" fill="#0E7C86" fillOpacity="0.55" />
           </g>
 
-          {/* the UFO travelling the path toward the portrait */}
+          {/* the UFO drifts along the arc; its beam travels with it */}
           <g>
-            <animateMotion dur="7s" repeatCount="indefinite" rotate="0" keyPoints="0;1;1" keyTimes="0;0.78;1" calcMode="linear">
+            <animateMotion
+              dur="9s"
+              repeatCount="indefinite"
+              rotate="0"
+              keyPoints="0;1;1"
+              keyTimes="0;0.82;1"
+              calcMode="spline"
+              keySplines="0.42 0 0.22 1; 0 0 1 1"
+            >
               <mpath href="#ufo-flight-path" />
             </animateMotion>
-            <image href="/images/ufo.svg" x="-26" y="-22" width="52" height="44" />
+            <g>
+              {/* gentle hover + banking */}
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 0; 0 -4; 0 0"
+                dur="3.2s"
+                repeatCount="indefinite"
+              />
+              {/* soft beam emanating from the saucer itself */}
+              <path d="M -5 6 L -16 40 L 16 40 L 5 6 Z" fill="url(#ufoBeam)">
+                <animate attributeName="opacity" values="0.5;0.9;0.5" dur="3.2s" repeatCount="indefinite" />
+              </path>
+              <image href="/images/ufo.svg" x="-23" y="-19" width="46" height="38" />
+            </g>
           </g>
         </svg>
 
-        {/* destination caption pointing to the portrait on the left */}
-        <div className="pointer-events-none absolute -left-1 top-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#0E7C86]/80">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#0E7C86]" />
-          Tujuan: Foto Profil
-        </div>
-        <div className="pointer-events-none absolute right-1 top-1 font-mono text-[9px] uppercase tracking-[0.16em] text-[#5F625C]/70">
-          Misi: Abduction
-        </div>
+        {/* understated hint pointing toward the portrait */}
+        <span className="pointer-events-none absolute bottom-0 left-1 font-mono text-[9px] lowercase tracking-[0.12em] text-[#0E7C86]/55">
+          menuju foto profil
+        </span>
       </div>
 
-      {/* mission log */}
+      {/* quiet mission log */}
       <div className="mt-2 font-mono text-[11px] leading-relaxed text-[#5F625C]">
         <p className="text-[#0E7C86]">
-          <TypingText text="$ ahdaverse --status" speed={70} pause={2600} />
+          <TypingText text="$ ahdaverse --status" speed={70} pause={3200} />
         </p>
-        <motion.p
-          animate={{ opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="mt-1.5"
-        >
-          ORBIT: Web Development · IoT &amp; Embedded · Leadership
-        </motion.p>
-        <div className="mt-2 flex items-center gap-1.5">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <motion.span
-              key={i}
-              animate={{ opacity: [0.25, 1, 0.25], scale: [0.85, 1.15, 0.85] }}
-              transition={{ duration: 1.8, delay: i * 0.18, repeat: Infinity, ease: "easeInOut" }}
-              className="h-1.5 w-1.5 rounded-full bg-[#0E7C86]"
-            />
-          ))}
-          <span className="ml-2 text-[10px] uppercase tracking-[0.2em] text-[#0E7C86]/80">
-            signal aktif
-          </span>
-        </div>
+        <p className="mt-1.5 text-[#5F625C]/85">
+          Web Development · IoT &amp; Embedded · Leadership
+        </p>
       </div>
     </div>
   );
