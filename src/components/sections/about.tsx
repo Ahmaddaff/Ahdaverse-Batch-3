@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import {
   GraduationCap,
   Languages as LanguagesIcon,
@@ -11,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { TypingText } from "@/components/effects/typing-text";
+import { AlienJourney } from "@/components/effects/alien-journey";
 import { ScopePortrait } from "@/components/effects/scope-portrait";
 import { SectionHeading } from "@/components/section-heading";
 import { education, languages, profile } from "@/data/site-data";
@@ -97,50 +96,8 @@ export function About() {
               </p>
             </div>
 
-            {/* animated universe telemetry — fills the space with living motion */}
-            <div className="mt-6 flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[#0E7C86]/20 bg-[#0E7C86]/[0.02] px-5 py-6">
-              <div className="flex w-full items-center gap-5">
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 16, ease: "linear", repeat: Infinity }}
-                  className="relative hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-dashed border-[#0E7C86]/35 sm:flex"
-                >
-                  <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#E9C446] shadow-[0_0_10px_rgba(233,196,70,0.8)]" />
-                  <Image
-                    src="/images/spaceship.svg"
-                    alt=""
-                    width={26}
-                    height={26}
-                    className="h-[26px] w-[26px]"
-                  />
-                </motion.div>
-                <div className="min-w-0 flex-1 font-mono text-[11px] leading-relaxed text-[#5F625C]">
-                  <p className="text-[#0E7C86]">
-                    <TypingText text="$ ahdaverse --status" speed={70} pause={2600} />
-                  </p>
-                  <motion.p
-                    animate={{ opacity: [0.5, 1, 0.5] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    className="mt-1.5"
-                  >
-                    ORBIT: Web Development · IoT &amp; Embedded · Leadership
-                  </motion.p>
-                  <div className="mt-2 flex items-center gap-1.5">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <motion.span
-                        key={i}
-                        animate={{ opacity: [0.25, 1, 0.25], scale: [0.85, 1.15, 0.85] }}
-                        transition={{ duration: 1.8, delay: i * 0.18, repeat: Infinity, ease: "easeInOut" }}
-                        className="h-1.5 w-1.5 rounded-full bg-[#0E7C86]"
-                      />
-                    ))}
-                    <span className="ml-2 text-[10px] uppercase tracking-[0.2em] text-[#0E7C86]/80">
-                      signal aktif
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* alien UFO journey toward the portrait on the left */}
+            <AlienJourney />
 
             {/* focus areas — pinned to the bottom so it lines up with the left card */}
             <div className="mt-4 rounded-2xl border border-arcade-line bg-arcade-card p-4">

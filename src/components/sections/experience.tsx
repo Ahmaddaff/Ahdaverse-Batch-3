@@ -21,9 +21,9 @@ export function Experience() {
     damping: 28,
     mass: 0.4,
   });
-  // spaceship rides the leading tip of the timeline beam, identical to the minigame
-  const shipTop = useTransform(scaleY, (v) => `${v * 100}%`);
-  const shipRotate = useTransform(scaleY, (v) => `${-12 + v * 12}deg`);
+  // UFO hovers along the leading tip of the timeline beam
+  const ufoTop = useTransform(scaleY, (v) => `${v * 100}%`);
+  const ufoTilt = useTransform(scaleY, (v) => `${-6 + v * 12}deg`);
 
   return (
     <motion.section
@@ -46,17 +46,17 @@ export function Experience() {
             style={{ scaleY }}
             className="absolute bottom-2 left-[15px] top-2 w-[2px] origin-top bg-gradient-to-b from-[#0E7C86] via-[#0E7C86] to-[#E9C446] shadow-[0_0_14px_rgba(14, 124, 134,0.65)]"
           />
-          {/* identical spaceship from the minigame riding the beam tip */}
+          {/* UFO hovering along the beam tip */}
           <motion.div
-            style={{ top: shipTop, x: "-50%", y: "-50%", rotate: shipRotate }}
+            style={{ top: ufoTop, x: "-50%", y: "-50%", rotate: ufoTilt }}
             className="pointer-events-none absolute left-[16px] z-20"
           >
             <Image
-              src="/images/spaceship.svg"
+              src="/images/ufo.svg"
               alt=""
-              width={34}
-              height={34}
-              className="h-[34px] w-[34px] drop-shadow-[0_0_10px_rgba(14,124,134,0.75)]"
+              width={46}
+              height={38}
+              className="h-[38px] w-[46px] drop-shadow-[0_0_12px_rgba(14,124,134,0.7)]"
             />
           </motion.div>
 
@@ -70,10 +70,16 @@ export function Experience() {
                 transition={{ duration: 0.5, delay: index * 0.05 }}
                 className="relative pl-14"
               >
-                {/* timeline node */}
-                <span className="absolute left-0 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#0E7C86]/40 bg-arcade-bg shadow-[0_0_18px_rgba(14, 124, 134,0.45)]">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-[#0E7C86]/25" />
-                  <span className="relative h-2 w-2 rounded-full bg-[#0E7C86]" />
+                {/* timeline node: space station docked on the beam */}
+                <span className="absolute -left-1 top-1 z-10 flex h-10 w-10 items-center justify-center">
+                  <span className="absolute inset-1 animate-ping rounded-full bg-[#0E7C86]/20" />
+                  <Image
+                    src="/images/space-station.svg"
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="relative h-10 w-10 drop-shadow-[0_0_10px_rgba(14,124,134,0.45)]"
+                  />
                 </span>
 
                 <Card className="p-5 transition-all duration-300 sm:p-6">

@@ -1,20 +1,62 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+
+const WORD = "AHDAVERSE".split("");
+
+/** One letter of the wordmark: rises into place, then gets beamed up by the UFO. */
+function WordLetter({
+  char,
+  index,
+  p,
+}: {
+  char: string;
+  index: number;
+  p: MotionValue<number>;
+}) {
+  const appear = 0.04 + index * 0.022;
+  const abduct = 0.42 + index * 0.024;
+
+  const y = useTransform(
+    p,
+    [0, appear, appear + 0.075, abduct, abduct + 0.08, 1],
+    ["115%", "115%", "0%", "0%", "-190%", "-190%"]
+  );
+  const opacity = useTransform(
+    p,
+    [0, appear, appear + 0.055, abduct, abduct + 0.075, 1],
+    [0, 0, 1, 1, 0, 0]
+  );
+  const rotate = useTransform(p, [abduct, abduct + 0.08], [0, -16]);
+  const scale = useTransform(p, [abduct, abduct + 0.08], [1, 0.55]);
+  const blur = useTransform(
+    p,
+    [0, appear, appear + 0.06, abduct, abduct + 0.08, 1],
+    [8, 8, 0, 0, 7, 7]
+  );
+  const filter = useTransform(blur, (b) => `blur(${b}px)`);
+
+  return (
+    <motion.span
+      style={{ y, opacity, rotate, scale, filter }}
+      className="inline-block will-change-transform"
+    >
+      {char}
+    </motion.span>
+  );
+}
 
 /**
- * Scroll-driven "page turn" between sections. A tall outer spacer reserves
- * scroll distance while a fixed full-screen stage is shown only while that
- * spacer is in view — no sticky (broken by the ancestor's overflow-x-hidden)
- * and no scroll-jacking.
- *
- * Nothing but the big AHDAVERSE wordmark on a dark curtain, rising smoothly
- * and wiping away into the light next page.
+ * Scroll-driven "page turn" between sections. The big AHDAVERSE wordmark is
+ * assembled letter by letter as you scroll down, then an alien UFO sweeps across
+ * and abducts the letters one by one before the dark curtain wipes away into the
+ * light second page. Every transform is derived from scroll progress, so
+ * scrolling back up plays the exact reverse of scrolling down.
  */
 export function PageTurn({
   id = "page-turn",
-  heightClass = "h-[280vh]",
+  heightClass = "h-[320vh]",
 }: {
   id?: string;
   heightClass?: string;
@@ -44,8 +86,7 @@ export function PageTurn({
   const raw = useTransform(scrollY, (y) =>
     start === null ? 0 : Math.min(1, Math.max(0, (y - start) / range))
   );
-  // soft, fluid spring — no abrupt snap, settles gently
-  const p = useSpring(raw, { stiffness: 42, damping: 18, mass: 1 });
+  const p = useSpring(raw, { stiffness: 46, damping: 20, mass: 1 });
 
   useEffect(() => {
     const update = () => {
@@ -56,25 +97,30 @@ export function PageTurn({
     return scrollY.on("change", update);
   }, [scrollY, start, range]);
 
-  // Giant wordmark: rises slowly, breathes, then drifts up and fades before the wipe
-  const wordY = useTransform(p, [0.02, 0.32, 0.52], ["62%", "0%", "-10%"]);
-  const wordScale = useTransform(p, [0.02, 0.32, 0.52], [0.76, 1, 1.09]);
-  const wordOpacity = useTransform(p, [0.02, 0.20, 0.40, 0.52], [0, 1, 1, 0]);
-  const wordBlur = useTransform(p, [0.02, 0.18, 0.42, 0.52], [10, 0, 0, 8]);
-  const wordFilter = useTransform(wordBlur, (b) => `blur(${b}px)`);
+  // wordmark opacity for the surrounding ornaments
+  const wordOpacity = useTransform(p, [0.02, 0.18, 0.62, 0.7], [0, 1, 1, 0]);
 
-  // ambient glow drifts with scroll so the dark stage feels alive
   const glowX = useTransform(p, [0, 1], ["18%", "72%"]);
   const glowY = useTransform(p, [0, 1], ["28%", "68%"]);
-  const glowOpacity = useTransform(p, [0, 0.2, 0.55, 0.82], [0, 0.9, 0.9, 0]);
+  const glowOpacity = useTransform(p, [0, 0.2, 0.6, 0.82], [0, 0.9, 0.9, 0]);
 
-  // Dark curtain wipes smoothly upward to uncover the light second page
+  // UFO sweeps across the wordmark, collecting letters one by one
+  const ufoX = useTransform(
+    p,
+    [0.38, 0.42, 0.64, 0.68],
+    ["-38vw", "-38vw", "38vw", "38vw"]
+  );
+  const ufoY = useTransform(p, [0.42, 0.53, 0.64], ["-16vh", "-24vh", "-16vh"]);
+  const ufoOpacity = useTransform(p, [0.38, 0.42, 0.62, 0.68], [0, 1, 1, 0]);
+  const ufoRotate = useTransform(p, [0.42, 0.53, 0.64], [-6, 0, 6]);
+
+  // Dark curtain wipes smoothly upward after the letters are gone
   const curtainClip = useTransform(
     p,
-    [0.56, 0.98],
+    [0.68, 0.98],
     ["inset(0% 0% 0% 0%)", "inset(0% 0% 100% 0%)"]
   );
-  const stageOpacity = useTransform(p, [0, 0.12, 0.9, 1], [0, 1, 1, 0]);
+  const stageOpacity = useTransform(p, [0, 0.1, 0.92, 1], [0, 1, 1, 0]);
 
   return (
     <div ref={ref} id={id} aria-hidden="true" className={`relative ${heightClass} bg-background`}>
@@ -83,32 +129,23 @@ export function PageTurn({
           style={{ opacity: stageOpacity }}
           className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center overflow-hidden"
         >
-          {/* light second page waiting beneath the curtain */}
           <div className="absolute inset-0 z-0 bg-background" />
 
-          {/* the dark curtain that wipes away */}
           <motion.div
             style={{ clipPath: curtainClip }}
             className="absolute inset-0 z-10 flex items-center justify-center bg-[#1A1B19]"
           >
             {/* drifting ambient glow */}
             <motion.div
-              aria-hidden="true"
-              style={{
-                left: glowX,
-                top: glowY,
-                opacity: glowOpacity,
-              }}
+              style={{ left: glowX, top: glowY, opacity: glowOpacity }}
               className="pointer-events-none absolute h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(14,124,134,0.28),rgba(233,196,70,0.10),transparent_70%)] blur-3xl"
             />
 
-            {/* universe ornaments: starfield, orbital ring, drifting planet & UFO */}
+            {/* universe ornaments */}
             <motion.div
-              aria-hidden="true"
               style={{ opacity: wordOpacity }}
               className="pointer-events-none absolute inset-0"
             >
-              {/* deterministic starfield */}
               {Array.from({ length: 46 }).map((_, i) => {
                 const left = (i * 37.7 + 11) % 100;
                 const top = (i * 23.3 + 7) % 100;
@@ -128,7 +165,6 @@ export function PageTurn({
                   />
                 );
               })}
-              {/* large slow orbital ring behind the wordmark */}
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 90, ease: "linear", repeat: Infinity }}
@@ -136,7 +172,6 @@ export function PageTurn({
               >
                 <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#E9C446]/70 shadow-[0_0_12px_rgba(233,196,70,0.8)]" />
               </motion.div>
-              {/* ringed planet drifting on the left */}
               <motion.div
                 animate={{ y: [0, -14, 0] }}
                 transition={{ duration: 7, ease: "easeInOut", repeat: Infinity }}
@@ -146,27 +181,43 @@ export function PageTurn({
                   <span className="absolute left-1/2 top-1/2 h-3.5 w-24 -translate-x-1/2 -translate-y-1/2 rotate-[-22deg] rounded-full border border-[#E9C446]/55" />
                 </div>
               </motion.div>
-              {/* small UFO drifting on the right */}
-              <motion.div
-                animate={{ x: [0, -22, 0], y: [0, 8, 0] }}
-                transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
-                className="absolute right-[10%] top-[70%] hidden sm:block"
-              >
-                <div className="relative h-4 w-10">
-                  <span className="absolute inset-x-1 top-1.5 h-2 rounded-full border border-[#E9C446]/60 bg-[#0E7C86]/70" />
-                  <span className="absolute left-1/2 top-0 h-3 w-5 -translate-x-1/2 rounded-t-full bg-[#2FB3BD]/70" />
-                  <span className="absolute left-1/2 top-3.5 h-6 w-8 -translate-x-1/2 bg-[linear-gradient(to_bottom,rgba(47,179,189,0.22),transparent)]" />
-                </div>
-              </motion.div>
             </motion.div>
 
-            {/* the only thing on screen: the wordmark */}
-            <motion.span
-              style={{ y: wordY, scale: wordScale, opacity: wordOpacity, filter: wordFilter }}
-              className="pointer-events-none select-none whitespace-nowrap font-condensed text-[16vw] uppercase leading-none tracking-[0.01em] text-[#FAFAF8]"
+            {/* the wordmark, assembled and abducted letter by letter */}
+            <div className="pointer-events-none flex select-none whitespace-nowrap font-condensed text-[16vw] uppercase leading-none tracking-[0.01em] text-[#FAFAF8]">
+              {WORD.map((char, i) => (
+                <WordLetter key={i} char={char} index={i} p={p} />
+              ))}
+            </div>
+
+            {/* alien UFO sweeping across to beam up the letters */}
+            <motion.div
+              style={{ x: ufoX, y: ufoY, opacity: ufoOpacity, rotate: ufoRotate }}
+              className="pointer-events-none absolute left-1/2 top-1/2 z-20"
             >
-              AHDAVERSE
-            </motion.span>
+              <div className="relative -translate-x-1/2 -translate-y-1/2">
+                {/* tractor beam reaching down to the wordmark */}
+                <div className="mx-auto mt-[-2px] h-[24vh] w-40 bg-[linear-gradient(to_bottom,rgba(233,196,70,0.42),rgba(47,179,189,0.16)_55%,transparent)] [clip-path:polygon(38%_0%,62%_0%,100%_100%,0%_100%)] blur-[3px]" />
+                <svg
+                  viewBox="0 0 44 36"
+                  fill="none"
+                  className="absolute left-1/2 top-1/2 h-16 w-20 -translate-x-1/2 -translate-y-[115%] drop-shadow-[0_0_22px_rgba(47,179,189,0.8)]"
+                >
+                  <path d="M17.5 25 L11 35 L33 35 L26.5 25 Z" fill="#E9C446" fillOpacity="0.22" />
+                  <ellipse cx="22" cy="22.5" rx="19" ry="6" fill="#1A1B19" stroke="#0E7C86" strokeWidth="1.3" />
+                  <circle cx="8.5" cy="22.6" r="1.5" fill="#E9C446" />
+                  <circle cx="15" cy="24.4" r="1.5" fill="#E9C446" />
+                  <circle cx="22" cy="25" r="1.5" fill="#E9C446" />
+                  <circle cx="29" cy="24.4" r="1.5" fill="#E9C446" />
+                  <circle cx="35.5" cy="22.6" r="1.5" fill="#E9C446" />
+                  <ellipse cx="22" cy="20.2" rx="19" ry="5.2" fill="#0E7C86" />
+                  <path d="M14.5 19.2 C14.5 12.8 17.8 9.2 22 9.2 C26.2 9.2 29.5 12.8 29.5 19.2 Z" fill="#FAFAF8" fillOpacity="0.92" stroke="#0E7C86" strokeWidth="1.2" />
+                  <path d="M17.6 16.4 C17.6 13 19.3 11.1 21.4 10.8" stroke="#72B4BA" strokeWidth="1.4" strokeLinecap="round" />
+                  <line x1="22" y1="9.2" x2="22" y2="5" stroke="#0E7C86" strokeWidth="1.2" strokeLinecap="round" />
+                  <circle cx="22" cy="4" r="1.8" fill="#E9C446" />
+                </svg>
+              </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       ) : null}

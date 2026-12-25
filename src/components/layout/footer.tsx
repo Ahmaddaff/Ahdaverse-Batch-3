@@ -21,13 +21,13 @@ export function Footer() {
     <footer className="relative border-t border-arcade-line bg-arcade-card/60">
       <div className="container py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          {/* brand + identity */}
-          <div>
+          {/* brand + identity — centered so left/right space matches */}
+          <div className="flex flex-col items-center text-center">
             <button
               type="button"
               onClick={() => window.location.reload()}
               data-cursor="GO"
-              className="inline-block text-left"
+              className="inline-block text-center"
               aria-label="Muat ulang website"
             >
               <span className="font-condensed text-2xl uppercase tracking-[0.06em] text-[#1A1B19] transition hover:text-[#0E7C86]">
@@ -36,6 +36,9 @@ export function Footer() {
             </button>
             <p className="mt-4 text-sm font-medium text-[#333632]">
               {profile.title}
+            </p>
+            <p className="mt-1 text-sm text-[#5F625C]">
+              {profile.university}
             </p>
             <p className="mt-1 text-sm text-[#5F625C]">
               {profile.location}
