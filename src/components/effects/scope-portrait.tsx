@@ -23,7 +23,7 @@ export function ScopePortrait({ alt, realSrc, aiSrc }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [box, setBox] = useState({ w: 400, h: 516 });
+  const [box, setBox] = useState({ w: 300, h: 281 });
 
   const cx = useMotionValue(0);
   const cy = useMotionValue(0);
@@ -80,7 +80,7 @@ export function ScopePortrait({ alt, realSrc, aiSrc }: Props) {
       onTouchStart={onTouch}
       onTouchMove={onTouch}
       onTouchEnd={() => setActive(false)}
-      className="relative mx-auto aspect-[1100/1420] w-[320px] cursor-crosshair sm:w-[360px] lg:w-[400px]"
+      className="relative mx-auto aspect-[1280/1197] w-[260px] cursor-crosshair sm:w-[280px] lg:mx-0 lg:w-[300px]"
     >
       {/* soft static aura */}
       <div
@@ -88,14 +88,14 @@ export function ScopePortrait({ alt, realSrc, aiSrc }: Props) {
         className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[105%] w-[115%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(14,124,134,0.14),rgba(26,27,25,0.06),transparent_72%)] blur-3xl"
       />
 
-      {/* base: photo 1 (campus/SEMA, own background, abstract blob shape) */}
+      {/* base: photo 1 (campus/SEMA, cropped to the exact same frame as photo 2) */}
       <Image
         src={realSrc}
         alt={alt}
         fill
-        sizes="(max-width: 640px) 320px, (max-width: 1024px) 360px, 400px"
+        sizes="(max-width: 640px) 260px, (max-width: 1024px) 280px, 300px"
         quality={95}
-        className="object-contain object-center drop-shadow-[0_18px_36px_rgba(26,27,25,0.10)]"
+        className="object-cover object-center"
       />
 
       {/* small organic cursor-following scope: no ring, feathered natural edge */}
@@ -116,9 +116,9 @@ export function ScopePortrait({ alt, realSrc, aiSrc }: Props) {
               alt=""
               aria-hidden="true"
               fill
-              sizes="340px"
+              sizes="300px"
               quality={95}
-              className="object-contain object-center"
+              className="object-cover object-center"
             />
           </motion.div>
         </motion.div>

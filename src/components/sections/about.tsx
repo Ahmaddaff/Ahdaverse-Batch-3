@@ -29,39 +29,39 @@ export function About() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="relative scroll-mt-24 bg-background py-24"
+      className="relative scroll-mt-24 bg-background py-16"
     >
       <div className="container">
         <SectionHeading
           title="Tentang"
         />
 
-        <div className="mt-14 grid min-w-0 items-stretch gap-8 lg:grid-cols-[0.82fr_1.18fr]">
+        <div className="mt-8 grid min-w-0 items-start gap-6 lg:grid-cols-[320px_1fr]">
           {/* Left: photo + quick facts */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col gap-6"
+            className="flex flex-col gap-4"
           >
             <ScopePortrait
               alt={`${profile.name} portrait`}
-              realSrc="/images/profile-real-v8.png"
-              aiSrc="/images/profile-ai-v8.png"
+              realSrc="/images/profile-real-v9.png"
+              aiSrc="/images/profile-ai-v9.png"
             />
 
-            <Card className="flex flex-1 flex-col border-arcade-line bg-arcade-card">
-              <CardContent className="flex flex-1 flex-col justify-center space-y-3 p-5 text-sm">
-                <p className="flex items-center gap-2.5 text-[#4E514B]">
+            <Card className="border-arcade-line bg-arcade-card">
+              <CardContent className="space-y-2.5 p-4 text-xs sm:text-sm">
+                <p className="flex items-center gap-2 text-[#4E514B]">
                   <MapPin className="h-4 w-4 shrink-0 text-cyan-500" />
                   {profile.location}
                 </p>
-                <p className="flex items-center gap-2.5 text-[#4E514B]">
-                  <GraduationCap className="h-4 w-4 shrink-0 text-cyan-500" />
-                  {profile.university} | {profile.major}
+                <p className="flex items-start gap-2 text-[#4E514B]">
+                  <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-cyan-500" />
+                  <span>{profile.university} | {profile.major}</span>
                 </p>
-                <p className="flex items-center gap-2.5 text-[#4E514B]">
+                <p className="flex items-center gap-2 text-[#4E514B]">
                   <Sparkles className="h-4 w-4 shrink-0 text-cyan-500" />
                   Focus: Web Development, IoT, Leadership
                 </p>
@@ -69,39 +69,39 @@ export function About() {
             </Card>
           </motion.div>
 
-          {/* Right: bio */}
+          {/* Right: bio — stacked tightly with no stretched empty gaps */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex h-full min-w-0 flex-col justify-between gap-6"
+            className="flex min-w-0 flex-col justify-start gap-4"
           >
             <div>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-md border border-arcade-line bg-arcade-bg/70 px-2.5 py-1 font-mono text-[11px] text-[#5F625C]">
+              <div className="mb-2.5 inline-flex items-center gap-2 rounded-md border border-arcade-line bg-arcade-bg/70 px-2.5 py-1 font-mono text-[11px] text-[#5F625C]">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 AHDAVERSE
               </div>
-              <div className="space-y-4 text-[15px] leading-relaxed text-[#5F625C]">
+              <div className="text-[15px] leading-relaxed text-[#5F625C]">
                 <p className="text-justify">{profile.bio}</p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-6">
-              <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-violet-300/70">
-                // motivation
+            <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-5">
+              <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-violet-300/70">
+                <span>// motivation</span>
+                <Quote className="h-4 w-4 text-violet-300" />
               </div>
-              <Quote className="h-5 w-5 text-violet-300" />
-              <p className="mt-2 text-justify text-sm italic leading-relaxed text-[#4E514B]">
+              <p className="text-justify text-sm italic leading-relaxed text-[#4E514B]">
                 {profile.motivation}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-arcade-line bg-arcade-card p-5">
+            <div className="rounded-2xl border border-arcade-line bg-arcade-card p-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#5F625C]">
                 // focus areas
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {focusAreas.map((area) => (
                   <span
                     key={area}
@@ -116,7 +116,7 @@ export function About() {
         </div>
 
         {/* Education + Languages */}
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
           <Card className="border-arcade-line bg-arcade-card">
             <CardContent className="p-6">
               <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-[#1A1B19]">
