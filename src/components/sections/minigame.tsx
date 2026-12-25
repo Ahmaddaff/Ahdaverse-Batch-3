@@ -1033,9 +1033,9 @@ export function Minigame() {
         </div>
       </div>
 
-      <SectionHeading
-        title="Minigame"
-      />
+      <div className="container">
+        <SectionHeading title="Minigame" />
+      </div>
 
       <div className="relative mx-auto mt-12 max-w-5xl">
         {gameCompleted ? (

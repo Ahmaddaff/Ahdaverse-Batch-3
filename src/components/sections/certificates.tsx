@@ -164,29 +164,21 @@ function DocCard({
   );
 }
 
-export function Certificates() {
-  const [tab, setTab] = useState<"certificates" | "sk">("certificates");
-  const sectionRef = useRef<HTMLElement>(null);
+/** One self-contained infinite-looping document carousel. */
+function DocCarousel({
+  cards,
+  title,
+  icon: Icon,
+}: {
+  cards: CardDoc[];
+  title: string;
+  icon: typeof Award;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const recenterTimer = useRef<number | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 26,
-    mass: 0.4,
-  });
-  const glowY = useTransform(smoothScroll, [0, 1], ["14%", "-14%"]);
-  const glowOpacity = useTransform(
-    smoothScroll,
-    [0, 0.4, 0.7, 1],
-    [0, 0.85, 0.85, 0]
-  );
-  const carouselY = useTransform(smoothScroll, [0, 1], [22, -22]);
+  const [inView, setInView] = useState(false);
 
-  const cards = tab === "certificates" ? certCards : skCards;
   const n = cards.length;
   /* Three copies so a full set of cards sits on both the left and the right
      from the very first frame — no empty side at the start. */
@@ -207,12 +199,24 @@ export function Certificates() {
     track.scrollTo({ left: track.scrollLeft + offset, behavior });
   }, []);
 
-  /* Start centered on the middle copy's first card whenever the tab changes. */
+  /* Start centered on the middle copy's first card on mount. */
   useEffect(() => {
     setPos(mid);
     const raf = requestAnimationFrame(() => scrollToPos(mid, "auto"));
     return () => cancelAnimationFrame(raf);
-  }, [tab, mid, scrollToPos]);
+  }, [mid, scrollToPos]);
+
+  /* Only the carousel currently on screen responds to arrow keys. */
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   /* After any scroll settles, if we drifted into an outer copy, jump silently
      to the equivalent card in the middle copy so the loop is endless. */
@@ -264,7 +268,10 @@ export function Certificates() {
     [mid, scrollToPos]
   );
 
+  const [lightbox, setLightbox] = useState(false);
+
   useEffect(() => {
+    if (!inView) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightbox(false);
       if (e.key === "ArrowRight") step(1);
@@ -272,136 +279,77 @@ export function Certificates() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step]);
-
-  const [lightbox, setLightbox] = useState(false);
-
-  const switchTab = (next: "certificates" | "sk") => {
-    setTab(next);
-    setLightbox(false);
-  };
+  }, [inView, step]);
 
   return (
-    <motion.section
-      ref={sectionRef}
-      id="certificates"
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      className="relative scroll-mt-24 overflow-hidden bg-background py-20"
-    >
-      <motion.div
-        aria-hidden="true"
-        style={{ y: glowY, opacity: glowOpacity }}
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-0 h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(233,196,70,0.10),rgba(14,124,134,0.06),transparent_70%)] blur-3xl"
-      />
-      <div className="container relative z-10">
-        <SectionHeading title="Dokumen Pencapaian" />
+    <div ref={rootRef} className="relative">
+      {/* sub-heading for this document group */}
+      <div className="mb-2 flex items-center justify-center gap-2.5">
+        <Icon className="h-4 w-4 text-[#0E7C86]" />
+        <h3 className="font-condensed text-2xl uppercase tracking-wide text-[#1A1B19]">
+          {title}
+        </h3>
+        <span className="font-mono text-[11px] text-[#7A7C74]">{n}</span>
+      </div>
 
-        {/* tab pill — mirrors Projects / Certificates / Awards */}
-        <div className="mt-10 flex justify-center">
-          <div
-            role="tablist"
-            aria-label="Kategori dokumen"
-            className="inline-flex items-center gap-1 rounded-2xl border border-arcade-line bg-white p-1.5 shadow-[0_12px_32px_-20px_rgba(26,27,25,0.2)]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "certificates"}
-              onClick={() => switchTab("certificates")}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-all ${
-                tab === "certificates"
-                  ? "bg-[#1A1B19] text-[#FAFAF8] shadow-sm"
-                  : "text-[#5F625C] hover:bg-arcade-card hover:text-[#1A1B19]"
-              }`}
-            >
-              <Award className="h-4 w-4" />
-              Sertifikat
-              <span className={`font-mono text-[10px] ${tab === "certificates" ? "text-[#E9C446]" : "text-[#7A7C74]"}`}>
-                {certCards.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "sk"}
-              onClick={() => switchTab("sk")}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-all ${
-                tab === "sk"
-                  ? "bg-[#1A1B19] text-[#FAFAF8] shadow-sm"
-                  : "text-[#5F625C] hover:bg-arcade-card hover:text-[#1A1B19]"
-              }`}
-            >
-              <FileText className="h-4 w-4" />
-              Surat Keputusan
-              <span className={`font-mono text-[10px] ${tab === "sk" ? "text-[#E9C446]" : "text-[#7A7C74]"}`}>
-                {skCards.length}
-              </span>
-            </button>
-          </div>
+      {/* infinite looping carousel */}
+      <motion.div className="relative mt-6">
+        <div
+          ref={trackRef}
+          onScroll={onTrackScroll}
+          className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-[calc(50%-40vw)] py-10 sm:px-[calc(50%-170px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ perspective: 1200 }}
+        >
+          {looped.map((doc, i) => (
+            <DocCard
+              key={`${title}-${i}`}
+              doc={doc}
+              active={i === pos}
+              index={i % n}
+              onOpen={() => setLightbox(true)}
+            />
+          ))}
         </div>
 
-        {/* infinite looping carousel */}
-        <motion.div style={{ y: carouselY }} className="relative mt-10">
-          <div
-            ref={trackRef}
-            onScroll={onTrackScroll}
-            className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-[calc(50%-40vw)] py-10 sm:px-[calc(50%-170px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            style={{ perspective: 1200 }}
-          >
-            {looped.map((doc, i) => (
-              <DocCard
-                key={`${tab}-${i}`}
-                doc={doc}
-                active={i === pos}
-                index={i % n}
-                onOpen={() => setLightbox(true)}
-              />
-            ))}
-          </div>
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="Sebelumnya"
+          className="absolute left-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#0E7C86] text-[#FAFAF8] shadow-[0_10px_26px_-10px_rgba(14,124,134,0.7)] transition hover:bg-[#0B646D] hover:scale-105 sm:left-4"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="Berikutnya"
+          className="absolute right-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#0E7C86] text-[#FAFAF8] shadow-[0_10px_26px_-10px_rgba(14,124,134,0.7)] transition hover:bg-[#0B646D] hover:scale-105 sm:right-4"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </motion.div>
 
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="Sebelumnya"
-            className="absolute left-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#0E7C86] text-[#FAFAF8] shadow-[0_10px_26px_-10px_rgba(14,124,134,0.7)] transition hover:bg-[#0B646D] hover:scale-105 sm:left-4"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label="Berikutnya"
-            className="absolute right-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#0E7C86] text-[#FAFAF8] shadow-[0_10px_26px_-10px_rgba(14,124,134,0.7)] transition hover:bg-[#0B646D] hover:scale-105 sm:right-4"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </motion.div>
-
-        {/* counter */}
-        <div className="mt-2 flex items-center justify-center gap-3">
-          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5F625C]">
-            {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-          </span>
-          <div className="flex items-center gap-1.5">
-            {cards.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Ke dokumen ${i + 1}`}
-                onClick={() => goToIndex(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === active ? "w-5 bg-[#0E7C86]" : "w-1.5 bg-[#CECEC7] hover:bg-[#0E7C86]/60"
-                }`}
-              />
-            ))}
-          </div>
+      {/* counter */}
+      <div className="mt-2 flex items-center justify-center gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5F625C]">
+          {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {cards.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`Ke dokumen ${i + 1}`}
+              onClick={() => goToIndex(i)}
+              className={`h-1.5 rounded-full transition-all ${
+                i === active ? "w-5 bg-[#0E7C86]" : "w-1.5 bg-[#CECEC7] hover:bg-[#0E7C86]/60"
+              }`}
+            />
+          ))}
         </div>
       </div>
 
-      {/* lightbox — certificates only */}
+      {/* lightbox — certificates only (SK opens Drive instead) */}
       <AnimatePresence>
         {lightbox && activeDoc && !activeDoc.driveUrl ? (
           <motion.div
@@ -439,6 +387,56 @@ export function Certificates() {
           </motion.div>
         ) : null}
       </AnimatePresence>
+    </div>
+  );
+}
+
+export function Certificates() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.4,
+  });
+  const glowY = useTransform(smoothScroll, [0, 1], ["14%", "-14%"]);
+  const glowOpacity = useTransform(
+    smoothScroll,
+    [0, 0.4, 0.7, 1],
+    [0, 0.85, 0.85, 0]
+  );
+  const carouselY = useTransform(smoothScroll, [0, 1], [22, -22]);
+
+  return (
+    <motion.section
+      ref={sectionRef}
+      id="certificates"
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      className="relative scroll-mt-24 overflow-hidden bg-background py-20"
+    >
+      <motion.div
+        aria-hidden="true"
+        style={{ y: glowY, opacity: glowOpacity }}
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-0 h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(233,196,70,0.10),rgba(14,124,134,0.06),transparent_70%)] blur-3xl"
+      />
+      <div className="container relative z-10">
+        <SectionHeading title="Dokumen Pencapaian" />
+
+        {/* Sertifikat first, then Surat Keputusan as you scroll — same carousel mechanism */}
+        <motion.div style={{ y: carouselY }} className="mt-10">
+          <DocCarousel cards={certCards} title="Sertifikat" icon={Award} />
+        </motion.div>
+
+        <motion.div style={{ y: carouselY }} className="mt-20">
+          <DocCarousel cards={skCards} title="Surat Keputusan" icon={FileText} />
+        </motion.div>
+      </div>
     </motion.section>
   );
 }

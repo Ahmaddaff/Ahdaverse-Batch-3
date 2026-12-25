@@ -37,7 +37,7 @@ export default function Home() {
             <Skills />
             <Experience />
             {/* big AHDAVERSE wordmark transition into the work half */}
-            <PageTurn id="page-turn" heightClass="h-[640vh]" />
+            <PageTurn id="page-turn" heightClass="h-[820vh]" />
             <Projects />
             {/* play to open the Certificates & SK page — straight into it, no wordmark */}
             <Minigame />

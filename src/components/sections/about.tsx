@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { AlienJourney } from "@/components/effects/alien-journey";
 import { ScopePortrait } from "@/components/effects/scope-portrait";
 import { SectionHeading } from "@/components/section-heading";
 import { education, languages, profile } from "@/data/site-data";
@@ -37,7 +36,7 @@ export function About() {
           title="Tentang"
         />
 
-        <div className="mt-14 grid min-w-0 items-start gap-8 lg:grid-cols-[0.82fr_1.18fr]">
+        <div className="mt-14 grid min-w-0 items-stretch gap-8 lg:grid-cols-[0.82fr_1.18fr]">
           {/* Left: photo + quick facts */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -76,17 +75,19 @@ export function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex h-full min-w-0 flex-col"
+            className="flex h-full min-w-0 flex-col justify-between gap-6"
           >
-            <div className="mb-3 inline-flex items-center gap-2 rounded-md border border-arcade-line bg-arcade-bg/70 px-2.5 py-1 font-mono text-[11px] text-[#5F625C]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              AHDAVERSE
-            </div>
-            <div className="space-y-4 text-[15px] leading-relaxed text-[#5F625C]">
-              <p className="text-justify">{profile.bio}</p>
+            <div>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-md border border-arcade-line bg-arcade-bg/70 px-2.5 py-1 font-mono text-[11px] text-[#5F625C]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                AHDAVERSE
+              </div>
+              <div className="space-y-4 text-[15px] leading-relaxed text-[#5F625C]">
+                <p className="text-justify">{profile.bio}</p>
+              </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-violet-400/20 bg-violet-500/5 p-5">
+            <div className="rounded-2xl border border-violet-400/20 bg-violet-500/5 p-6">
               <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-violet-300/70">
                 // motivation
               </div>
@@ -96,11 +97,7 @@ export function About() {
               </p>
             </div>
 
-            {/* alien UFO journey toward the portrait on the left */}
-            <AlienJourney />
-
-            {/* focus areas — pinned to the bottom so it lines up with the left card */}
-            <div className="mt-4 rounded-2xl border border-arcade-line bg-arcade-card p-4">
+            <div className="rounded-2xl border border-arcade-line bg-arcade-card p-5">
               <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#5F625C]">
                 // focus areas
               </p>
