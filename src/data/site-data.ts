@@ -27,7 +27,7 @@ export const profile = {
   phoneRaw: "628954211695094",
   university: "Universitas Amikom Purwokerto",
   major: "S1 Teknologi Informasi",
-  photo: "/images/profile-v10-hud.png",
+  photo: "/images/profile-v11-hud.png",
   resumeUrl: "/cv/CV-Ahmad-Dafanda-Abdullah-2026.pdf",
   bio: "Mahasiswa Program Studi Teknologi Informasi yang memiliki minat tinggi dalam pengembangan diri, kepemimpinan, dan organisasi. Terbiasa bekerja secara kolaboratif maupun mandiri, serta memiliki kemampuan komunikasi yang baik dan bertanggung jawab dalam menjalankan tugas. Aktif berkontribusi dalam berbagai kegiatan kemahasiswaan dan kepanitiaan, dengan fokus pada peningkatan keterampilan manajerial, problem solving, dan pengambilan keputusan. Siap belajar hal baru serta beradaptasi dengan lingkungan kerja yang dinamis.",
   motivation:

@@ -270,7 +270,7 @@ export function Hero() {
               src={profile.photo}
               alt={`${profile.name} portrait`}
               width={1664}
-              height={1936}
+              height={2352}
               quality={95}
               priority
               className="portrait-fade h-auto w-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(26,27,25,0.10)] lg:h-full"

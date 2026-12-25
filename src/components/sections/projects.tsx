@@ -215,20 +215,6 @@ export function Projects() {
           ))}
         </motion.div>
 
-        <div className="mt-14 text-center">
-          <Button asChild variant="outline" className="rounded-full px-6">
-            <a
-              href="https://github.com/Ahmaddaff"
-              target="_blank"
-              rel="noreferrer"
-              data-cursor="CODE"
-            >
-              <Github className="h-4 w-4" />
-              Lihat lebih banyak di GitHub
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          </Button>
-        </div>
       </div>
     </motion.section>
   );

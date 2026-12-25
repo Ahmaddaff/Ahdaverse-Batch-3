@@ -48,8 +48,8 @@ export function Experience() {
           />
           {/* identical spaceship from the minigame riding the beam tip */}
           <motion.div
-            style={{ top: shipTop, rotate: shipRotate }}
-            className="pointer-events-none absolute left-[15px] z-20 -translate-x-1/2 -translate-y-1/2"
+            style={{ top: shipTop, x: "-50%", y: "-50%", rotate: shipRotate }}
+            className="pointer-events-none absolute left-[16px] z-20"
           >
             <Image
               src="/images/spaceship.svg"
