@@ -103,8 +103,8 @@ const personJsonLd = {
     image: "https://ahdaverse.vercel.app/images/og-image.png",
     sameAs: [
       "https://github.com/Ahmaddaff",
-      "https://github.com/Ahmaddaff/smart-spirometry-web",
-      "https://github.com/Ahmaddaff/spiro-rakyat-web",
+      "https://github.com/Ahmaddaff/Smart-Spirometry-Dashboard",
+      "https://github.com/Ahmaddaff/Spiro-Rakyat-Web",
       "https://www.linkedin.com/in/ahmad-dafanda-abdullah-687564443?utm_source=share_via&utm_content=profile&utm_medium=member_android",
       "https://www.instagram.com/siamatcuyy",
     ],
