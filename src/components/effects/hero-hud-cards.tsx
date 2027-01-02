@@ -15,8 +15,8 @@ const cardCls =
 export function HeroHudCards() {
   return (
     <>
-      {/* top-left: COSMIC RADAR / Signal Locked */}
-      <motion.div style={{ left: "-2%", top: "9%" }} className={cardCls} {...float(0, 9)}>
+      {/* top-left: COSMIC RADAR / Signal Locked — kept clear of the fixed navbar after desktop portrait lift */}
+      <motion.div style={{ left: "-2%", top: "23%" }} className={cardCls} {...float(0, 6)}>
         <div className="flex items-center gap-2.5">
           <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#0E7C86]/30 bg-[#0E7C86]/[0.06]">
             <span className="absolute inset-1.5 rounded-full border border-[#0E7C86]/35" />

@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronsUp, Sparkles, Trophy } from "lucide-react";
 
 import { useUnlock } from "@/components/providers/unlock-provider";
-import { useSfx } from "@/components/providers/sfx-provider";
 import {
   ACHIEVEMENT_BY_ID,
   TRACKED_SECTIONS,
@@ -52,7 +51,6 @@ const MAX_TOASTS = 3;
 
 export function XpProvider({ children }: { children: React.ReactNode }) {
   const { unlocked } = useUnlock();
-  const sfx = useSfx();
 
   const [xp, setXp] = React.useState(0);
   const [unlockedIds, setUnlockedIds] = React.useState<string[]>([]);
@@ -109,9 +107,8 @@ export function XpProvider({ children }: { children: React.ReactNode }) {
         detail: `Achievement unlocked · +${def.xp} XP`,
         tone: "achievement",
       });
-      sfx.play("achievement");
     },
-    [pushToast, sfx]
+    [pushToast]
   );
 
   const bump = React.useCallback((key: string, by = 1) => {
@@ -121,8 +118,7 @@ export function XpProvider({ children }: { children: React.ReactNode }) {
   /* ---------------------------------------------------------------- boot --- */
   React.useEffect(() => {
     award("system-boot");
-    sfx.play("boot");
-  }, [award, sfx]);
+  }, [award]);
 
   /* ------------------------------------------------------- level change --- */
   const previousLevel = React.useRef(info.level);

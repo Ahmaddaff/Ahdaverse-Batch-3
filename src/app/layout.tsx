@@ -72,12 +72,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * A phone with "Desktop site / Request Desktop Website" turned on sends a
- * desktop User-Agent. In that case we serve a fixed desktop width in the
- * viewport meta so the phone renders the full desktop composition scaled to
- * fit its screen. Real desktop browsers ignore the viewport `width` (they use
- * their own window width), so desktop layout is completely unchanged; normal
- * mobile UAs keep `width=device-width` and stay responsive as before.
+ * Phone-only desktop-mode viewport: mobile UAs (including in-app browsers like
+ * Instagram that cannot request "Desktop site") receive a fixed 1440px layout
+ * viewport so the phone renders the full desktop composition scaled to fit,
+ * with zero layout/CSS changes. Desktop UAs keep `device-width` untouched.
  */
 export async function generateViewport(): Promise<Viewport> {
   const h = await headers();
@@ -86,8 +84,8 @@ export async function generateViewport(): Promise<Viewport> {
   return {
     themeColor: "#FAFAF8",
     ...(isMobileUA
-      ? { width: "device-width", initialScale: 1 }
-      : { width: 1440, initialScale: 1 }),
+      ? { width: 1440, initialScale: undefined }
+      : { width: "device-width", initialScale: 1 }),
   };
 }
 
@@ -109,7 +107,6 @@ const personJsonLd = {
       "https://github.com/Ahmaddaff/spiro-rakyat-web",
       "https://www.linkedin.com/in/ahmad-dafanda-abdullah-687564443?utm_source=share_via&utm_content=profile&utm_medium=member_android",
       "https://www.instagram.com/siamatcuyy",
-      "https://aboutdafanda.vercel.app",
     ],
   },
 };

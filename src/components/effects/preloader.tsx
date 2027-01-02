@@ -21,8 +21,8 @@ function easeInOutCubic(t: number) {
  * A razor-thin tilted elliptical orbit echoes the hero portrait; a teal planet-node
  * glides along the ellipse via requestAnimationFrame while the condensed wordmark
  * reveals letter by letter from a masked baseline. On completion the node pulses,
- * the typography slides up and the frosted curtain lifts to uncover the real
- * dashboard beneath — which is never modified.
+ * the typography and orbit fade in place, and the frosted curtain dissolves slowly
+ * to uncover the real dashboard beneath — which is never modified.
  */
 export function Preloader() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -59,9 +59,10 @@ export function Preloader() {
 
     const triggerExit = () => {
       setPhase("pulsing");
-      timers.push(window.setTimeout(() => setPhase("exiting"), 320));
-      timers.push(window.setTimeout(() => setPhase("lifted"), 620));
-      timers.push(window.setTimeout(() => setDone(true), 1700));
+      timers.push(window.setTimeout(() => setPhase("exiting"), 300));
+      // Everything fades in place, then the frosted curtain dissolves slowly into the dashboard
+      timers.push(window.setTimeout(() => setPhase("lifted"), 700));
+      timers.push(window.setTimeout(() => setDone(true), 2400));
     };
 
     const animate = (timestamp: number) => {
@@ -107,7 +108,7 @@ export function Preloader() {
   const cls = [
     phase === "active" ? "is-active" : "",
     phase === "pulsing" ? "is-active is-pulsing" : "",
-    phase === "exiting" ? "is-active is-exiting" : "",
+    phase === "exiting" || phase === "lifted" ? "is-active is-exiting" : "",
     phase === "lifted" ? "is-curtain-lifted" : "",
   ]
     .filter(Boolean)

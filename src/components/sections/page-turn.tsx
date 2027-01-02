@@ -5,7 +5,21 @@ import { motion, useScroll, useSpring, useTransform, type MotionValue } from "fr
 
 const WORD = "AHDAVERSE".split("");
 
-/** One letter of the wordmark: rises into place, then gets beamed up by the UFO. */
+/*
+ * Timeline (fraction of total PageTurn scroll):
+ *   0.00 - 0.07 : the wordmark settles in together, gently
+ *   0.07 - 0.24 : LONG HOLD — you scroll and scroll, nothing moves yet
+ *   0.24 - 0.96 : UFO abducts one letter per very generous scroll slot, slowly
+ *   0.96 - 1.00 : the dark curtain softly dissolves into the second page
+ */
+const APPEAR_START = 0.004;
+const APPEAR_STEP = 0.005;
+const APPEAR_DUR = 0.05;
+const ABDUCT_START = 0.24;
+const ABDUCT_STEP = 0.075;
+const ABDUCT_DUR = 0.12;
+
+/** One letter of the wordmark: rises into place, then gets beamed up smoothly. */
 function WordLetter({
   char,
   index,
@@ -15,25 +29,46 @@ function WordLetter({
   index: number;
   p: MotionValue<number>;
 }) {
-  const appear = 0.04 + index * 0.022;
-  const abduct = 0.42 + index * 0.024;
+  const appear = APPEAR_START + index * APPEAR_STEP;
+  const abduct = ABDUCT_START + index * ABDUCT_STEP;
+  const d = ABDUCT_DUR;
 
+  // S-curve lift: eases off the baseline, rises gently, then settles as it fades
   const y = useTransform(
     p,
-    [0, appear, appear + 0.075, abduct, abduct + 0.08, 1],
-    ["115%", "115%", "0%", "0%", "-190%", "-190%"]
+    [
+      0, appear, appear + APPEAR_DUR,
+      abduct,
+      abduct + d * 0.2, abduct + d * 0.55, abduct + d * 0.8, abduct + d,
+      1,
+    ],
+    ["115%", "115%", "0%", "0%", "-8%", "-55%", "-120%", "-150%", "-150%"]
   );
+  // stays legible while lifting, then dissolves softly instead of snapping out
   const opacity = useTransform(
     p,
-    [0, appear, appear + 0.055, abduct, abduct + 0.075, 1],
-    [0, 0, 1, 1, 0, 0]
+    [
+      0, appear, appear + APPEAR_DUR * 0.8,
+      abduct,
+      abduct + d * 0.35, abduct + d * 0.7, abduct + d,
+      1,
+    ],
+    [0, 0, 1, 1, 0.92, 0.38, 0, 0]
   );
-  const rotate = useTransform(p, [abduct, abduct + 0.08], [0, -16]);
-  const scale = useTransform(p, [abduct, abduct + 0.08], [1, 0.55]);
+  const rotate = useTransform(
+    p,
+    [abduct, abduct + d * 0.4, abduct + d],
+    [0, -3, -10]
+  );
+  const scale = useTransform(
+    p,
+    [abduct, abduct + d * 0.5, abduct + d],
+    [1, 0.92, 0.74]
+  );
   const blur = useTransform(
     p,
-    [0, appear, appear + 0.06, abduct, abduct + 0.08, 1],
-    [8, 8, 0, 0, 7, 7]
+    [0, appear, appear + APPEAR_DUR, abduct, abduct + d * 0.55, abduct + d, 1],
+    [6, 6, 0, 0, 1.2, 4, 4]
   );
   const filter = useTransform(blur, (b) => `blur(${b}px)`);
 
@@ -56,7 +91,7 @@ function WordLetter({
  */
 export function PageTurn({
   id = "page-turn",
-  heightClass = "h-[320vh]",
+  heightClass = "h-[1100vh]",
 }: {
   id?: string;
   heightClass?: string;
@@ -86,7 +121,9 @@ export function PageTurn({
   const raw = useTransform(scrollY, (y) =>
     start === null ? 0 : Math.min(1, Math.max(0, (y - start) / range))
   );
-  const p = useSpring(raw, { stiffness: 46, damping: 20, mass: 1 });
+  // duration-based, bounce-free spring: progress glides smoothly behind the
+  // scroll and settles slowly after you stop, so both directions feel long & silky
+  const p = useSpring(raw, { duration: 1.4, bounce: 0 });
 
   useEffect(() => {
     const update = () => {
@@ -98,29 +135,30 @@ export function PageTurn({
   }, [scrollY, start, range]);
 
   // wordmark opacity for the surrounding ornaments
-  const wordOpacity = useTransform(p, [0.02, 0.18, 0.62, 0.7], [0, 1, 1, 0]);
+  const wordOpacity = useTransform(p, [0, 0.06, 0.94, 0.98], [0, 1, 1, 0]);
 
   const glowX = useTransform(p, [0, 1], ["18%", "72%"]);
   const glowY = useTransform(p, [0, 1], ["28%", "68%"]);
-  const glowOpacity = useTransform(p, [0, 0.2, 0.6, 0.82], [0, 0.9, 0.9, 0]);
+  const glowOpacity = useTransform(p, [0, 0.07, 0.94, 0.99], [0, 0.9, 0.9, 0]);
 
-  // UFO sweeps across the wordmark, collecting letters one by one
+  // UFO only enters once the long hold ends, then slowly tracks letters one by one
   const ufoX = useTransform(
     p,
-    [0.38, 0.42, 0.64, 0.68],
+    [0.22, 0.24, 0.94, 0.98],
     ["-38vw", "-38vw", "38vw", "38vw"]
   );
-  const ufoY = useTransform(p, [0.42, 0.53, 0.64], ["-16vh", "-24vh", "-16vh"]);
-  const ufoOpacity = useTransform(p, [0.38, 0.42, 0.62, 0.68], [0, 1, 1, 0]);
-  const ufoRotate = useTransform(p, [0.42, 0.53, 0.64], [-6, 0, 6]);
+  const ufoY = useTransform(p, [0.24, 0.58, 0.94], ["-16vh", "-24vh", "-16vh"]);
+  const ufoOpacity = useTransform(p, [0.22, 0.24, 0.94, 0.98], [0, 1, 1, 0]);
+  const ufoRotate = useTransform(p, [0.24, 0.58, 0.94], [-6, 0, 6]);
 
-  // Dark curtain wipes smoothly upward after the letters are gone
+  // Dark curtain dissolves softly upward + fades out after the letters are gone
   const curtainClip = useTransform(
     p,
-    [0.68, 0.98],
+    [0.96, 1],
     ["inset(0% 0% 0% 0%)", "inset(0% 0% 100% 0%)"]
   );
-  const stageOpacity = useTransform(p, [0, 0.1, 0.92, 1], [0, 1, 1, 0]);
+  const curtainFade = useTransform(p, [0.96, 1], [1, 0]);
+  const stageOpacity = useTransform(p, [0, 0.06, 0.985, 1], [0, 1, 1, 0]);
 
   return (
     <div ref={ref} id={id} aria-hidden="true" className={`relative ${heightClass} bg-background`}>
@@ -132,7 +170,7 @@ export function PageTurn({
           <div className="absolute inset-0 z-0 bg-background" />
 
           <motion.div
-            style={{ clipPath: curtainClip }}
+            style={{ clipPath: curtainClip, opacity: curtainFade }}
             className="absolute inset-0 z-10 flex items-center justify-center bg-[#1A1B19]"
           >
             {/* drifting ambient glow */}

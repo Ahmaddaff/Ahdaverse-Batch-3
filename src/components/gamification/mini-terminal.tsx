@@ -6,7 +6,6 @@ import { ChevronDown, Minimize2, Terminal } from "lucide-react";
 
 import { TypingText } from "@/components/effects/typing-text";
 import { useXp } from "@/components/providers/xp-provider";
-import { useSfx } from "@/components/providers/sfx-provider";
 import { profile, skillCategories, socials } from "@/data/site-data";
 import { ACHIEVEMENTS, XP } from "@/lib/gamification";
 
@@ -34,7 +33,6 @@ const HELP_LINES = [
  */
 export function MiniTerminal() {
   const { xp, level, title, unlocked, seen, addXp, bump } = useXp();
-  const sfx = useSfx();
   const [open, setOpen] = React.useState(false);
   const [input, setInput] = React.useState("");
   const [lines, setLines] = React.useState<Line[]>([
@@ -111,14 +109,12 @@ export function MiniTerminal() {
         break;
       default:
         push("err", `command not found: ${command}. Ketik 'help'`);
-        sfx.play("error");
         return;
     }
 
     // every successful command feeds the XP engine (and the Shell Wizard trophy)
     bump("command");
     addXp(XP.command, "Terminal command");
-    sfx.play("coin");
   };
 
   const onSubmit = (event: React.FormEvent) => {
