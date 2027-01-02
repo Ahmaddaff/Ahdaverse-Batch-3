@@ -104,7 +104,10 @@ const personJsonLd = {
     sameAs: [
       "https://github.com/Ahmaddaff",
       "https://github.com/Ahmaddaff/smart-spirometry-web",
+      "https://github.com/Ahmaddaff/spiro-rakyat-web",
       "https://www.linkedin.com/in/ahmad-dafanda-abdullah-687564443?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "https://www.instagram.com/siamatcuyy",
+      "https://aboutdafanda.vercel.app",
     ],
   },
 };

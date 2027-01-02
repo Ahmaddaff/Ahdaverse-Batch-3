@@ -2,6 +2,11 @@
 
 Website personal branding single-page (SPA-style) yang modern, interaktif, dan high-converting — dibangun langsung dari data CV.
 
+**Ahmad Dafanda Abdullah** — Web Developer & IoT Engineer (Smart Spirometry), Universitas Amikom Purwokerto.
+
+- Profil GitHub: https://github.com/Ahmaddaff
+- Website live: https://ahdaverse.vercel.app
+
 ## Tech Stack
 
 - **Next.js 15** (App Router) + **TypeScript**
